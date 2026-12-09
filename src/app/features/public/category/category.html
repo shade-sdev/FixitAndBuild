@@ -1,0 +1,57 @@
+@if (data(); as d) {
+  <section class="relative overflow-hidden border-b border-outline-variant bg-code-bg text-white">
+    @if (d.category.cover) {
+      <img [ngSrc]="d.category.cover.src" [style.object-position]="d.category.cover | objectPosition" alt="" fill priority sizes="100vw" class="object-cover opacity-40" />
+    }
+    <div class="absolute inset-0 bg-gradient-to-r from-black/80 to-black/30"></div>
+    <div class="page-container relative flex flex-col gap-gutter-md py-section">
+      <div class="[&_a]:text-white/85 [&_a:hover]:text-white [&_span]:text-white/85 [&_[aria-current]]:text-white">
+        <app-breadcrumbs [crumbs]="crumbs()" />
+      </div>
+      <h1 class="font-headline text-display-lg-mobile lg:text-display-lg">{{ d.category.name }}</h1>
+      <p class="max-w-2xl text-body-lg text-white/90">{{ d.category.description }}</p>
+      <p class="font-mono text-mono-sm text-white/85">
+        {{ d.posts.total }} {{ d.posts.total === 1 ? 'post' : 'posts' }}
+        @if (d.posts.page > 1) {
+          · page {{ d.posts.page }} of {{ d.posts.pageCount }}
+        }
+      </p>
+    </div>
+  </section>
+
+  <div class="page-container grid grid-cols-1 gap-gutter-xl py-gutter-xl lg:grid-cols-12">
+    <div class="flex flex-col gap-gutter-lg lg:col-span-9">
+      <h2 class="sr-only">Posts in {{ d.category.name }}</h2>
+
+      @if (lead(); as lead) {
+        <!-- Wrapper keeps the card's h-full from stretching it to the sidebar's height. -->
+        <div><app-post-card [post]="lead" layout="list" [priority]="true" /></div>
+      }
+
+      <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+        @for (post of beforeAd(); track post.id) {
+          <li><app-post-card [post]="post" /></li>
+        }
+      </ul>
+
+      @if (afterAd().length) {
+        <app-ad-slot format="in-feed" />
+        <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+          @for (post of afterAd(); track post.id) {
+            <li><app-post-card [post]="post" /></li>
+          }
+        </ul>
+      }
+
+      @if (!d.posts.items.length) {
+        <p class="card p-gutter-lg text-body-lg text-on-surface-variant">No posts here yet — check back soon.</p>
+      }
+
+      <app-pager [page]="d.posts.page" [pageCount]="d.posts.pageCount" />
+    </div>
+
+    <app-sidebar class="lg:col-span-3" [popularTitle]="'Popular in ' + d.category.name" />
+  </div>
+} @else {
+  <app-not-found />
+}

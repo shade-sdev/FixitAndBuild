@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ads &amp; Monetization — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar) return;
+      const collapsed = sidebar.dataset.collapsed === 'true';
+      sidebar.dataset.collapsed = collapsed ? 'false' : 'true';
+      sidebar.classList.toggle('w-[240px]', collapsed);
+      sidebar.classList.toggle('w-[76px]', !collapsed);
+      labels.forEach((el) => el.classList.toggle('hidden', !collapsed));
+    }
+
+    function inspectSlot(slotName, fillSource, dims) {
+      const title = document.getElementById('slot-inspector-name');
+      const fill = document.getElementById('slot-inspector-fill');
+      const size = document.getElementById('slot-inspector-size');
+      if (title) title.textContent = slotName;
+      if (fill) fill.textContent = fillSource;
+      if (size) size.textContent = dims;
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar Navigation -->
+    <aside id="admin-sidebar" data-collapsed="false" aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between py-4 px-3 transition-all duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+            <span class="sidebar-label font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Fix It &amp; Build</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Dashboard</span></a>
+          <a href="#posts" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Posts</span></a>
+          <a href="#ai-import" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-json" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">AI Import</span></a>
+          <a href="#smart-compose" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="sparkles" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Smart Compose</span></a>
+          <a href="#media" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="image" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Media library</span></a>
+          <a href="#ads" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium"><i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Ads</span></a>
+          <a href="#advertisers" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="briefcase" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Advertisers</span></a>
+          <a href="#seo" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="search-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">SEO</span></a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Settings</span></a>
+        </nav>
+      </div>
+
+      <div class="px-2 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant">
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-body-sm font-semibold truncate">Samira Vance</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant truncate">Managing Editor</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-6 py-3 flex items-center justify-between gap-4">
+        <h1 class="font-headline text-headline-sm">Ads &amp; Monetization</h1>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" class="min-h-10 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i>
+            <span>Create campaign</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant bg-light-surface-container">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden" stroke-width="1.5"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block" stroke-width="1.5"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="p-6 flex flex-col gap-6 max-w-[1200px] w-full">
+
+        <!-- A) ADS OVERVIEW: 3 Revenue Cards + Revenue Chart -->
+        <section aria-label="Revenue overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex items-center justify-between">
+              <div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Google AdSense (30d)</p>
+                <p class="font-headline text-headline-md tabular-nums">$18,420</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">+11.4%</span>
+            </div>
+            <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex items-center justify-between">
+              <div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Direct Campaigns (30d)</p>
+                <p class="font-headline text-headline-md tabular-nums">$14,850</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">+24.0%</span>
+            </div>
+            <div class="bg-light-primary-container border border-light-primary/30 rounded-md p-4 flex items-center justify-between">
+              <div>
+                <p class="font-body text-body-sm text-light-on-primary-container">Total Ad Revenue (30d)</p>
+                <p class="font-headline text-headline-lg text-light-on-primary-container tabular-nums">$33,270</p>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-primary-container">$1,109/day avg</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm">Revenue breakdown (Last 30 days)</h2>
+              <div class="flex items-center gap-4 font-mono text-mono-sm">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-accent"></span> Direct</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-light-secondary"></span> AdSense</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 560 170" class="w-full h-44" fill="none" aria-label="Ad revenue chart">
+              <line x1="0" y1="35" x2="560" y2="35" stroke="#E2E2DA" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="85" x2="560" y2="85" stroke="#E2E2DA" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="135" x2="560" y2="135" stroke="#E2E2DA" stroke-dasharray="4 4"></line>
+              <polyline points="0,120 70,112 140,105 210,96 280,88 350,78 420,66 490,54 560,42" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"></polyline>
+              <polyline points="0,130 70,126 140,118 210,120 280,108 350,104 420,98 490,92 560,84" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"></polyline>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Visual Placement Map: Home + Article Wireframes -->
+        <section aria-label="Visual placement map" class="bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-3">
+            <div>
+              <h2 class="font-headline text-headline-sm">Visual placement map</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Click any slot on the Home or Article wireframe to inspect fill source or toggle availability.</p>
+            </div>
+            <div class="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">
+              Selected: <strong id="slot-inspector-name">Home Leaderboard</strong> · <span id="slot-inspector-fill" class="text-light-primary">Direct: Lee Valley</span> (<span id="slot-inspector-size">728×90</span>)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Home Wireframe (6 cols) -->
+            <div class="lg:col-span-6 rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-3">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Home Page Wireframe</span>
+              <button type="button" onclick="inspectSlot(&#39;Home Leaderboard&#39;,&#39;Direct: Lee Valley Veritas&#39;,&#39;728×90&#39;)" class="w-full p-2.5 rounded border-2 border-accent bg-light-primary-container/60 flex items-center justify-between text-left">
+                <span class="font-mono text-mono-sm">Leaderboard (728×90) · Direct: Lee Valley</span>
+                <input type="checkbox" checked aria-label="Toggle Home Leaderboard" class="rounded text-light-primary">
+              </button>
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-8 flex flex-col gap-2">
+                  <div class="h-16 rounded bg-light-surface-container border border-light-outline-variant p-2 font-body text-body-sm text-light-on-surface-variant">Hero + Latest Posts Grid</div>
+                  <button type="button" onclick="inspectSlot(&#39;Home In-Feed&#39;,&#39;Google AdSense&#39;,&#39;Responsive&#39;)" class="w-full p-2 rounded border border-dashed border-light-primary bg-light-surface-container flex items-center justify-between text-left">
+                    <span class="font-mono text-mono-sm">In-Feed · AdSense</span>
+                    <input type="checkbox" checked aria-label="Toggle Home In-Feed" class="rounded text-light-primary">
+                  </button>
+                </div>
+                <div class="col-span-4 flex flex-col gap-2">
+                  <button type="button" onclick="inspectSlot(&#39;Home Sidebar Top&#39;,&#39;Direct: Festool&#39;,&#39;300×250&#39;)" class="w-full p-2 rounded border border-accent bg-light-primary-container/40 flex flex-col gap-1 text-left">
+                    <div class="flex items-center justify-between w-full"><span class="font-mono text-mono-sm">300×250</span><input type="checkbox" checked aria-label="Toggle Sidebar Top" class="rounded text-light-primary"></div>
+                    <span class="font-body text-body-sm">Festool</span>
+                  </button>
+                  <button type="button" onclick="inspectSlot(&#39;Home Sticky Rail&#39;,&#39;Empty (AdSense fallback)&#39;,&#39;300×600&#39;)" class="w-full p-2 rounded border border-dashed border-light-outline bg-light-surface-container flex flex-col gap-1 text-left">
+                    <div class="flex items-center justify-between w-full"><span class="font-mono text-mono-sm">300×600</span><input type="checkbox" checked aria-label="Toggle Sticky Rail" class="rounded text-light-primary"></div>
+                    <span class="font-body text-body-sm text-light-on-surface-variant">Empty</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Article Wireframe (6 cols) -->
+            <div class="lg:col-span-6 rounded-md bg-light-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-3">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Article Page Wireframe</span>
+              <div class="grid grid-cols-12 gap-2.5">
+                <div class="col-span-8 flex flex-col gap-2">
+                  <div class="h-10 rounded bg-light-surface-container border border-light-outline-variant p-2 font-body text-body-sm text-light-on-surface-variant">Headline + Hero</div>
+                  <button type="button" onclick="inspectSlot(&#39;In-Article #1&#39;,&#39;Direct: Klein Tools&#39;,&#39;728×120&#39;)" class="w-full p-2 rounded border border-accent bg-light-primary-container/40 flex items-center justify-between text-left">
+                    <span class="font-mono text-mono-sm">In-Article #1 · Klein Tools</span>
+                    <input type="checkbox" checked aria-label="Toggle In-Article 1" class="rounded text-light-primary">
+                  </button>
+                  <button type="button" onclick="inspectSlot(&#39;In-Article #2&#39;,&#39;Google AdSense&#39;,&#39;728×120&#39;)" class="w-full p-2 rounded border border-dashed border-light-primary bg-light-surface-container flex items-center justify-between text-left">
+                    <span class="font-mono text-mono-sm">In-Article #2 · AdSense</span>
+                    <input type="checkbox" checked aria-label="Toggle In-Article 2" class="rounded text-light-primary">
+                  </button>
+                </div>
+                <div class="col-span-4 flex flex-col gap-2">
+                  <button type="button" onclick="inspectSlot(&#39;Article Sidebar&#39;,&#39;Google AdSense&#39;,&#39;300×250&#39;)" class="w-full p-2 rounded border border-dashed border-light-primary bg-light-surface-container flex flex-col gap-1 text-left">
+                    <div class="flex items-center justify-between w-full"><span class="font-mono text-mono-sm">300×250</span><input type="checkbox" checked aria-label="Toggle Article Sidebar" class="rounded text-light-primary"></div>
+                    <span class="font-body text-body-sm">AdSense</span>
+                  </button>
+                  <button type="button" onclick="inspectSlot(&#39;Article Sticky&#39;,&#39;Direct: Wera&#39;,&#39;300×600&#39;)" class="w-full p-2 rounded border border-accent bg-light-primary-container/40 flex flex-col gap-1 text-left">
+                    <div class="flex items-center justify-between w-full"><span class="font-mono text-mono-sm">300×600</span><input type="checkbox" checked aria-label="Toggle Article Sticky" class="rounded text-light-primary"></div>
+                    <span class="font-body text-body-sm">Wera</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- B) CAMPAIGNS LIST -->
+        <section aria-label="Active campaigns" class="bg-light-surface-container border border-light-outline-variant rounded-md overflow-x-auto">
+          <div class="px-5 py-4 border-b border-light-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm">Campaigns</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">3 active</span>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low font-label text-label-sm uppercase text-light-on-surface-variant">
+                <th class="py-3 px-4">Campaign &amp; Advertiser</th>
+                <th class="py-3 px-3">Placements</th>
+                <th class="py-3 px-3">Schedule</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-right">Impressions</th>
+                <th class="py-3 px-3 text-right">Clicks</th>
+                <th class="py-3 px-3 text-right">CTR</th>
+                <th class="py-3 px-4">Budget used</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+              <tr>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded bg-light-primary-container text-light-on-primary-container font-title font-bold inline-flex items-center justify-center shrink-0">LV</span>
+                    <div><p class="font-title text-title-md">Veritas Bench Planes Q4</p><p class="text-light-on-surface-variant">Lee Valley Tools</p></div>
+                  </div>
+                </td>
+                <td class="py-3 px-3 font-mono text-mono-sm">Leaderboard, Sidebar</td>
+                <td class="py-3 px-3 font-mono text-mono-sm tabular-nums">Nov 15 – Dec 21</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Active</span></td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">184,200</td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">3,120</td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">1.69%</td>
+                <td class="py-3 px-4 w-40">
+                  <div class="flex justify-between font-mono text-mono-sm mb-1"><span>$4,680</span><span>78%</span></div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-accent w-[78%]"></div></div>
+                </td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded bg-cat-tech-bg text-cat-tech-text font-title font-bold inline-flex items-center justify-center shrink-0">KT</span>
+                    <div><p class="font-title text-title-md">Kurve Stripper Launch</p><p class="text-light-on-surface-variant">Klein Tools</p></div>
+                  </div>
+                </td>
+                <td class="py-3 px-3 font-mono text-mono-sm">In-Article #1</td>
+                <td class="py-3 px-3 font-mono text-mono-sm tabular-nums">Dec 01 – Dec 31</td>
+                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Active</span></td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">92,400</td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">2,040</td>
+                <td class="py-3 px-3 text-right font-mono tabular-nums">2.21%</td>
+                <td class="py-3 px-4 w-40">
+                  <div class="flex justify-between font-mono text-mono-sm mb-1"><span>$2,100</span><span>42%</span></div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-accent w-[42%]"></div></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- D) ADVERTISERS LIST + E) ADSENSE SETTINGS CARD -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- D) Advertisers List (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm">Direct advertisers</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded bg-light-primary-container text-light-on-primary-container font-bold inline-flex items-center justify-center shrink-0">LV</span>
+                  <div class="min-w-0"><p class="font-title text-title-md truncate">Lee Valley</p><p class="font-body text-body-sm text-light-on-surface-variant truncate">ads@leevalley.com</p></div>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2 active · $12,400 total</p>
+                <button type="button" class="w-full min-h-9 rounded border border-light-outline-variant font-label text-body-sm font-medium hover:border-accent">Send report</button>
+              </div>
+              <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded bg-cat-tech-bg text-cat-tech-text font-bold inline-flex items-center justify-center shrink-0">KT</span>
+                  <div class="min-w-0"><p class="font-title text-title-md truncate">Klein Tools</p><p class="font-body text-body-sm text-light-on-surface-variant truncate">media@kleintools.com</p></div>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1 active · $8,900 total</p>
+                <button type="button" class="w-full min-h-9 rounded border border-light-outline-variant font-label text-body-sm font-medium hover:border-accent">Send report</button>
+              </div>
+              <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex flex-col justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded bg-cat-home-bg text-cat-home-text font-bold inline-flex items-center justify-center shrink-0">FE</span>
+                  <div class="min-w-0"><p class="font-title text-title-md truncate">Festool USA</p><p class="font-body text-body-sm text-light-on-surface-variant truncate">partner@festool.com</p></div>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1 active · $15,200 total</p>
+                <button type="button" class="w-full min-h-9 rounded border border-light-outline-variant font-label text-body-sm font-medium hover:border-accent">Send report</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- E) AdSense Settings Card (4 cols) -->
+          <div class="lg:col-span-4 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm">Google AdSense</h2>
+            <div class="flex flex-col gap-1">
+              <span class="font-body text-body-sm text-light-on-surface-variant">Publisher ID</span>
+              <code class="px-2.5 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">ca-pub-8492019482710492</code>
+            </div>
+            <label class="flex items-center justify-between py-2 border-y border-light-outline-variant font-body text-body-md">
+              <span>Auto ads fallback</span>
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-accent">
+            </label>
+            <div class="flex items-center justify-between font-body text-body-sm">
+              <span>ads.txt status</span>
+              <span class="px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">Verified</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-sm">
+              <span>Consent Mode v2</span>
+              <span class="px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">GDPR Active</span>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

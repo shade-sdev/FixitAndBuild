@@ -1,0 +1,363 @@
+<div class="flex max-w-[1100px] flex-col gap-gutter-xl">
+  <div>
+    <h1 class="font-headline text-headline-lg">AI Writer</h1>
+    <p class="mt-1 max-w-prose text-body-md text-on-surface-variant">
+      Give your notes and photos, copy the prompt into any AI chat (ChatGPT, Claude, Gemini…), and
+      paste its answer back. The AI writes the post in the site’s format and places your photos; you
+      check it here and create the post.
+    </p>
+  </div>
+
+  <!-- 1. Notes and photos -->
+  <section
+    class="admin-panel flex flex-col gap-gutter-md p-gutter-lg"
+    aria-labelledby="writer-step-input"
+  >
+    <h2 id="writer-step-input" class="text-title-lg">
+      <span class="text-on-surface-variant">1.</span> What the post is about
+    </h2>
+    <div>
+      <label for="writer-notes" class="field-label">
+        Your notes <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <textarea
+        id="writer-notes"
+        class="input min-h-60"
+        [value]="notes()"
+        (input)="setNotes($event)"
+        [attr.aria-invalid]="notesError()"
+        [attr.aria-describedby]="notesError() ? 'writer-notes-error' : 'writer-notes-hint'"
+      ></textarea>
+      @if (notesError()) {
+        <p id="writer-notes-error" class="field-error">Write what the post is about first.</p>
+      } @else {
+        <p id="writer-notes-hint" class="field-hint">
+          A topic with key facts, rough notes, or a full draft: steps, measurements, tools and
+          products, links. The AI only uses facts you give it, so the more detail the better.
+        </p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <h3 class="me-auto text-label-lg">Photos ({{ photos().length }})</h3>
+        @if (!post()) {
+          <label
+            class="btn-outline btn-sm cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+            [class.opacity-60]="uploading()"
+          >
+            <app-icon
+              [name]="uploading() ? 'loader' : 'upload'"
+              class="size-4"
+              [class.animate-spin]="uploading()"
+            />
+            {{ uploading() ? 'Uploading…' : 'Upload photos' }}
+            <input
+              type="file"
+              class="sr-only"
+              multiple
+              [accept]="accept"
+              [disabled]="uploading()"
+              (change)="upload($event)"
+            />
+          </label>
+          <button
+            id="writer-library"
+            type="button"
+            class="btn-outline btn-sm"
+            (click)="fromLibrary()"
+          >
+            <app-icon name="images" class="size-4" />From the library
+          </button>
+        }
+      </div>
+      @if (photos().length) {
+        <ul class="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5">
+          @for (p of photos(); track p.ref) {
+            <li class="relative overflow-hidden rounded-md border border-outline-variant">
+              <img
+                [src]="p.image.src"
+                [alt]="p.image.alt"
+                class="aspect-[4/3] w-full object-cover"
+              />
+              <p class="truncate px-2 py-1 font-mono text-body-sm" [title]="p.filename">
+                {{ p.filename }}
+              </p>
+              @if (!post()) {
+                <button
+                  type="button"
+                  class="icon-btn absolute end-1 top-1 size-8 bg-surface/90"
+                  (click)="removePhoto(p.ref)"
+                >
+                  <app-icon name="x" class="size-4" [label]="'Remove ' + p.filename" />
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md text-on-surface-variant">
+          No photos yet. That’s fine: the AI can say which photos to take, and you add them in step
+          3.
+        </p>
+      }
+      @if (post()) {
+        <p class="field-hint">To change the photos, paste a different answer first.</p>
+      }
+      <label class="flex items-start gap-2 text-body-md">
+        <input
+          type="checkbox"
+          class="mt-1 size-4 accent-primary"
+          [checked]="suggestPhotos()"
+          (change)="setSuggest($event)"
+        />
+        <span>
+          Let the AI ask for more photos
+          <span class="block text-body-sm text-on-surface-variant">
+            It marks where a photo of a step or the result would help; you add those photos in step
+            3.
+          </span>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <!-- 2. Prompt and answer -->
+  <section
+    class="admin-panel flex flex-col gap-gutter-md p-gutter-lg"
+    aria-labelledby="writer-step-ai"
+  >
+    <h2 id="writer-step-ai" class="text-title-lg">
+      <span class="text-on-surface-variant">2.</span> Ask your AI chat
+    </h2>
+    <ol id="writer-prompt-help" class="list-decimal ps-5 text-body-md text-on-surface-variant">
+      <li>Copy the prompt (it includes your notes) and paste it into a new AI chat.</li>
+      @if (photos().length) {
+        <li>
+          Attach the same photos to that message, so the AI can see them. File names must match the
+          list above.
+        </li>
+      }
+      <li>Send it, and paste the whole answer below.</li>
+    </ol>
+    <div>
+      @if (canCopy()) {
+        <app-copy-prompt [text]="prompt" describedBy="writer-prompt-help" />
+      } @else {
+        <button
+          type="button"
+          class="btn-primary"
+          aria-describedby="writer-prompt-help"
+          (click)="needNotes()"
+        >
+          <app-icon name="copy" class="size-4" /> Copy AI prompt
+        </button>
+      }
+    </div>
+
+    @if (post(); as p) {
+      <p class="flex flex-wrap items-center gap-gutter-sm text-body-md">
+        <app-icon name="circle-check" class="size-4 text-primary" />
+        Read “{{ p.title || 'Untitled' }}”: {{ p.blocks.length }} blocks.
+        <button type="button" class="btn-outline btn-sm" (click)="startOver()">
+          Paste a different answer
+        </button>
+      </p>
+    } @else {
+      <div>
+        <label for="writer-answer" class="field-label">AI answer</label>
+        <textarea
+          id="writer-answer"
+          class="input min-h-48 font-mono text-body-sm"
+          spellcheck="false"
+          [value]="answer()"
+          (input)="setAnswer($event)"
+          [attr.aria-invalid]="!!parseError()"
+          [attr.aria-describedby]="parseError() ? 'writer-answer-error' : 'writer-answer-hint'"
+        ></textarea>
+        @if (parseError(); as e) {
+          <p id="writer-answer-error" class="field-error" role="alert">{{ e }}</p>
+        } @else {
+          <p id="writer-answer-hint" class="field-hint">
+            It’s one block of JSON. Code fences and chat text around it are fine; they’re ignored.
+          </p>
+        }
+      </div>
+      <div><button type="button" class="btn-primary" (click)="check()">Check answer</button></div>
+    }
+  </section>
+
+  @if (post()) {
+    <!-- 3. Photos -->
+    <section
+      class="admin-panel flex flex-col gap-gutter-md p-gutter-lg"
+      aria-labelledby="writer-step-photos"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="writer-step-photos" tabindex="-1" class="text-title-lg">
+            <span class="text-on-surface-variant">3.</span> Check the photos
+          </h2>
+          <p class="max-w-prose text-body-md text-on-surface-variant">
+            Move a photo by choosing a new position.
+            @if (stillToAdd()) {
+              {{ stillToAdd() }}
+              {{
+                stillToAdd() === 1
+                  ? 'spot the AI asked for still needs a photo'
+                  : 'spots the AI asked for still need a photo'
+              }}: choose one, or upload files named after the spot (e.g.
+              <code class="font-mono">{{ rows()[photos().length]?.ref ?? 'hero' }}.jpg</code>).
+              Spots left empty are dropped.
+            }
+          </p>
+        </div>
+        <label
+          class="btn-outline btn-sm cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+          [class.opacity-60]="uploading()"
+        >
+          <app-icon
+            [name]="uploading() ? 'loader' : 'upload'"
+            class="size-4"
+            [class.animate-spin]="uploading()"
+          />
+          {{ uploading() ? 'Uploading…' : 'Upload photos' }}
+          <input
+            type="file"
+            class="sr-only"
+            multiple
+            [accept]="accept"
+            [disabled]="uploading()"
+            (change)="uploadMore($event)"
+          />
+        </label>
+      </div>
+      <p class="text-body-sm" aria-live="polite">{{ uploadNote() }}</p>
+
+      @if (rowViews().length) {
+        <ul class="flex flex-col divide-y divide-outline-variant">
+          @for (r of rowViews(); track r.ref; let i = $index) {
+            <li class="flex flex-col gap-gutter-sm py-gutter-md sm:flex-row sm:items-start">
+              @if (r.missing) {
+                <div
+                  class="flex aspect-[4/3] w-full shrink-0 items-center justify-center rounded-md border border-dashed border-outline bg-surface-container-high sm:w-36"
+                >
+                  <app-icon name="image" class="size-6 text-on-surface-variant" />
+                </div>
+              } @else {
+                <img
+                  [src]="r.image.src"
+                  alt=""
+                  class="aspect-[4/3] w-full shrink-0 rounded-md object-cover sm:w-36"
+                />
+              }
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <p class="text-label-lg">
+                  <span class="font-mono">{{ r.filename ?? r.ref }}</span>
+                  @if (r.requested) {
+                    <span
+                      class="ms-1 inline-block rounded-full border border-outline px-2 text-body-sm font-normal text-on-surface-variant"
+                    >
+                      {{ r.missing ? 'Photo to add' : 'Asked for by the AI' }}
+                    </span>
+                  }
+                </p>
+                @if (r.requested) {
+                  <p class="text-body-md">
+                    {{ r.image.alt || 'The AI didn’t describe this photo.' }}
+                  </p>
+                } @else if (r.ai; as ai) {
+                  <p class="text-body-md">
+                    <span
+                      class="me-1 inline-block rounded-full border px-2 text-body-sm"
+                      [class]="
+                        ai.confidence === 'low'
+                          ? 'border-error text-error'
+                          : 'border-outline text-on-surface-variant'
+                      "
+                      >{{ confidence[ai.confidence] }}</span
+                    >
+                    {{ ai.reason }}
+                  </p>
+                } @else if (r.value === 'none') {
+                  <p class="text-body-md text-on-surface-variant">Not in the post.</p>
+                }
+                <div class="flex flex-wrap items-end gap-gutter-sm">
+                  <div class="w-full max-w-md">
+                    <label [for]="'writer-spot-' + i" class="field-label">Position</label>
+                    <select
+                      [id]="'writer-spot-' + i"
+                      class="input"
+                      [value]="r.value"
+                      (change)="move(r, $event)"
+                    >
+                      <option value="hero" [selected]="r.value === 'hero'">
+                        Hero image (top of the post)
+                      </option>
+                      @if (r.inside) {
+                        <option [value]="r.value" selected>{{ r.inside }}</option>
+                      }
+                      @for (o of blockOptions(); track o.value) {
+                        <option [value]="o.value" [selected]="o.value === r.value">
+                          {{ o.label }}
+                        </option>
+                      }
+                      <option value="none" [selected]="r.value === 'none'">Not used</option>
+                    </select>
+                  </div>
+                  @if (r.requested) {
+                    <button
+                      [id]="'writer-choose-' + i"
+                      type="button"
+                      class="btn-outline btn-sm"
+                      (click)="choose(r, i)"
+                    >
+                      {{ r.missing ? 'Choose a photo' : 'Change'
+                      }}<span class="sr-only"> for {{ r.ref }}</span>
+                    </button>
+                    @if (!r.missing) {
+                      <button type="button" class="icon-btn size-9" (click)="clear(r, i)">
+                        <app-icon
+                          name="x"
+                          class="size-4"
+                          [label]="'Remove the photo from ' + r.ref"
+                        />
+                      </button>
+                    }
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-body-md text-on-surface-variant">
+          No photos. Add a hero image in the editor before publishing.
+        </p>
+      }
+    </section>
+
+    <!-- 4. Review -->
+    <section
+      class="admin-panel flex flex-col gap-gutter-md p-gutter-lg"
+      aria-labelledby="writer-step-review"
+    >
+      <h2 id="writer-step-review" class="text-title-lg">
+        <span class="text-on-surface-variant">4.</span> Review and create the post
+      </h2>
+      @if (errors().length) {
+        <div class="rounded-md border border-outline-variant bg-surface-container p-gutter-md">
+          <h3 class="text-label-lg">Left out of the post</h3>
+          <ul class="mt-1 list-disc ps-5 text-body-md text-on-surface-variant">
+            @for (e of errors(); track $index) {
+              <li>{{ e }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (draft(); as d) {
+        <app-draft-review [draft]="d" idPrefix="writer" />
+      }
+    </section>
+  }
+</div>

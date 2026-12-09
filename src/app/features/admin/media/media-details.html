@@ -1,0 +1,72 @@
+@if (item.value(); as m) {
+  <form class="flex flex-col gap-gutter-md" (submit)="save($event)">
+    <div>
+      <h2 class="font-headline text-headline-sm">File details</h2>
+      <p class="truncate text-body-sm text-on-surface-variant">{{ m.filename }}</p>
+    </div>
+
+    @if (m.kind === 'image') {
+      @if (canManage()) {
+        <app-focal-picker [src]="m.url" [focal]="draft().focal" (focalChange)="patch({ focal: $event })" />
+      } @else {
+        <img [src]="m.url" [alt]="m.alt" class="max-h-72 w-full rounded-md object-contain" />
+      }
+    } @else {
+      <video [src]="m.url" controls preload="metadata" class="w-full rounded-md bg-black"></video>
+    }
+
+    <p class="text-body-sm text-on-surface-variant">
+      {{ m.width ? m.width + '×' + m.height + ' · ' : '' }}{{ m.size | fileSize }} · {{ m.mime }} · uploaded {{ m.createdAt | date: 'MMM d, y' }}
+    </p>
+
+    <div>
+      <label for="media-alt" class="field-label">Alt text</label>
+      <textarea id="media-alt" class="input min-h-20" maxlength="300" [readOnly]="!canManage()" [value]="draft().alt" (input)="patch({ alt: value($event) })" aria-describedby="media-alt-hint"></textarea>
+      <p id="media-alt-hint" class="field-hint">Describe what the image shows for people who can’t see it. Used as the default when the image is added to a post.</p>
+      @if (m.kind === 'image' && canManage()) {
+        <div class="mt-1 flex flex-wrap items-center gap-gutter-sm">
+          <app-copy-prompt [text]="altPrompt" label="Copy AI prompt for alt text" [small]="true" describedBy="media-alt-ai-hint" />
+          <span id="media-alt-ai-hint" class="text-body-sm text-on-surface-variant">Attach the photo in your AI chat, then paste its answer above.</span>
+        </div>
+      }
+    </div>
+    <div>
+      <label for="media-caption" class="field-label">Caption</label>
+      <input id="media-caption" class="input" maxlength="500" [readOnly]="!canManage()" [value]="draft().caption" (input)="patch({ caption: value($event) })" />
+    </div>
+    <div>
+      <label for="media-credit" class="field-label">Photo credit</label>
+      <input id="media-credit" class="input" maxlength="200" [readOnly]="!canManage()" [value]="draft().credit" (input)="patch({ credit: value($event) })" />
+    </div>
+
+    <div>
+      <h3 class="text-label-lg">Used in {{ m.uses ? m.uses + (m.uses === 1 ? ' place' : ' places') : 'nothing yet' }}</h3>
+      @if (m.usedIn.length) {
+        <ul class="mt-1 flex flex-col gap-1 text-body-md">
+          @for (p of m.usedIn; track p.id) {
+            <li><a [routerLink]="['/admin/posts', p.id]" class="link-inline">{{ p.title }}</a></li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="flex flex-wrap gap-gutter-sm">
+      @if (canManage()) {
+        <button type="submit" class="btn-primary btn-sm" [disabled]="!dirty() || saving()">{{ saving() ? 'Saving…' : 'Save details' }}</button>
+      }
+      <button type="button" class="btn-outline btn-sm" (click)="copy(m.url)"><app-icon name="copy" class="size-4" />Copy link</button>
+      @if (canManage()) {
+        <button type="button" class="btn-danger btn-sm" [disabled]="m.uses > 0" (click)="remove()">
+          <app-icon name="trash" class="size-4" />Delete
+        </button>
+      }
+    </div>
+    @if (m.uses > 0 && canManage()) {
+      <p class="text-body-sm text-on-surface-variant">Files in use can’t be deleted, so posts never show a broken image.</p>
+    }
+  </form>
+} @else if (loadError(); as e) {
+  <p class="text-error" role="alert">{{ e }}</p>
+} @else {
+  <p class="text-on-surface-variant" role="status">Loading file…</p>
+}

@@ -1,0 +1,161 @@
+<div class="mx-auto flex max-w-[1280px] flex-col gap-gutter-lg">
+  <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+    <div>
+      <h1 class="font-headline text-headline-lg">Welcome back{{ firstName() ? ', ' + firstName() : '' }}</h1>
+      <p class="text-body-md text-on-surface-variant">Traffic, the publishing queue and what needs attention.</p>
+    </div>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <a routerLink="/admin/posts/new" class="btn-outline btn-sm"><app-icon name="plus" class="size-4" />New post</a>
+      <a routerLink="/admin/media" class="btn-outline btn-sm"><app-icon name="upload" class="size-4" />Upload media</a>
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <p class="rounded-md border border-error/40 bg-error/5 p-gutter-md text-error" role="alert">{{ e }}</p>
+  }
+
+  @if (data.value(); as d) {
+    <section aria-label="Key figures" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-4">
+      <div class="admin-panel flex flex-col gap-2 p-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-body-md text-on-surface-variant">Views today</h2>
+          @if (todayChange(); as c) {
+            <span class="rounded-full px-2 py-0.5 text-label-sm font-semibold" [class]="c >= 0 ? 'bg-cat-home-bg text-cat-home-text' : 'bg-cat-build-bg text-cat-build-text'">
+              {{ c > 0 ? '+' : '' }}{{ c }}%<span class="sr-only"> compared with yesterday</span>
+            </span>
+          }
+        </div>
+        <p class="font-headline text-headline-lg">{{ d.viewsToday | number }}</p>
+        <p class="text-body-sm text-on-surface-variant">{{ d.viewsAllTime | number }} all time</p>
+      </div>
+      <div class="admin-panel flex flex-col gap-2 p-gutter-md">
+        <h2 class="text-body-md text-on-surface-variant">Views, last 30 days</h2>
+        <p class="font-headline text-headline-lg">{{ d.views30d | number }}</p>
+        <p class="text-body-sm text-on-surface-variant">Counted from article visits</p>
+      </div>
+      <div class="admin-panel flex flex-col gap-2 p-gutter-md">
+        <h2 class="text-body-md text-on-surface-variant">Published posts</h2>
+        <p class="font-headline text-headline-lg">{{ d.published | number }}</p>
+        <a routerLink="/admin/posts" class="link-inline w-fit text-body-sm">Manage posts</a>
+      </div>
+      <div class="admin-panel flex flex-col gap-2 p-gutter-md">
+        <h2 class="text-body-md text-on-surface-variant">Newsletter subscribers</h2>
+        <p class="font-headline text-headline-lg">{{ d.subscribers | number }}</p>
+        <p class="text-body-sm text-on-surface-variant">+{{ d.subscribers30d | number }} in the last 30 days</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 gap-gutter-md xl:grid-cols-12">
+      <div class="admin-panel flex flex-col gap-gutter-md p-gutter-lg xl:col-span-7">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-headline text-headline-sm">Traffic, last 30 days</h2>
+          <span class="text-body-sm text-on-surface-variant">{{ d.views30d | number }} views</span>
+        </div>
+        <figure class="flex flex-col gap-2">
+          <svg [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH" class="h-40 w-full text-primary" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" [attr.y1]="chartH - 0.5" [attr.x2]="chartW" [attr.y2]="chartH - 0.5" class="stroke-outline-variant" />
+            @for (b of bars(); track b.day) {
+              <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="2" fill="currentColor" opacity="0.85">
+                <title>{{ b.day }}: {{ b.views }} views</title>
+              </rect>
+            }
+          </svg>
+          <div class="flex justify-between text-body-sm text-on-surface-variant" aria-hidden="true">
+            @for (l of chartLabels(); track l) {
+              <span>{{ l | date: 'MMM d' }}</span>
+            }
+          </div>
+          <figcaption class="sr-only">{{ chartSummary() }}</figcaption>
+        </figure>
+        @if (!d.views30d) {
+          <p class="text-body-sm text-on-surface-variant">Daily counts start from the day the backoffice migration ran; the chart fills in as readers visit.</p>
+        }
+      </div>
+
+      <div class="admin-panel flex flex-col gap-gutter-sm p-gutter-lg xl:col-span-5">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-headline text-headline-sm">Top posts</h2>
+          <a routerLink="/admin/posts" [queryParams]="{ sort: 'views' }" class="link-inline text-body-sm">All by views</a>
+        </div>
+        <table class="w-full text-body-md">
+          <thead>
+            <tr class="text-left text-body-sm text-on-surface-variant">
+              <th scope="col" class="py-2 font-medium">Title</th>
+              <th scope="col" class="py-2 text-right font-medium">Views</th>
+              <th scope="col" class="py-2 pl-3 text-right font-medium">Helpful</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of d.topPosts; track p.id) {
+              <tr class="border-t border-outline-variant">
+                <td class="py-2 pr-2"><a [routerLink]="['/admin/posts', p.id]" class="line-clamp-1 hover:underline">{{ p.title }}</a></td>
+                <td class="py-2 text-right font-mono text-mono-sm">{{ p.views | number }}</td>
+                <td class="py-2 pl-3 text-right font-mono text-mono-sm">{{ p.helpful === null ? '—' : p.helpful + '%' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="py-4 text-on-surface-variant">Nothing published yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 gap-gutter-md lg:grid-cols-3">
+      <div class="admin-panel flex flex-col gap-gutter-sm p-gutter-lg">
+        <h2 class="font-headline text-headline-sm">Publishing queue</h2>
+        <ul class="flex flex-col">
+          @for (q of d.queue; track q.id) {
+            <li class="flex items-center justify-between gap-2 border-t border-outline-variant py-2 first:border-t-0">
+              <div class="min-w-0">
+                <a [routerLink]="['/admin/posts', q.id]" class="line-clamp-1 text-body-md hover:underline">{{ q.title }}</a>
+                <p class="text-body-sm text-on-surface-variant">{{ q.author ?? 'No author' }} · {{ q.date | date: 'MMM d, HH:mm' }}</p>
+              </div>
+              <app-status-badge [state]="q.state" />
+            </li>
+          } @empty {
+            <li class="text-body-md text-on-surface-variant">No drafts, reviews or scheduled posts.</li>
+          }
+        </ul>
+      </div>
+
+      <div class="admin-panel flex flex-col gap-gutter-sm p-gutter-lg">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-headline text-headline-sm">SEO health</h2>
+          <a routerLink="/admin/posts" [queryParams]="{ sort: 'seo' }" class="link-inline text-body-sm">Lowest scores</a>
+        </div>
+        <ul class="flex flex-col">
+          @for (s of d.seoIssues; track s.id) {
+            <li class="flex items-center justify-between gap-2 border-t border-outline-variant py-2 first:border-t-0">
+              <div class="min-w-0">
+                <a [routerLink]="['/admin/posts', s.id]" class="line-clamp-1 text-body-md hover:underline">{{ s.title }}</a>
+                <p class="text-body-sm text-on-surface-variant">{{ s.issue }}</p>
+              </div>
+              <app-seo-score [score]="s.score" />
+            </li>
+          } @empty {
+            <li class="flex items-center gap-2 text-body-md text-on-surface-variant"><app-icon name="circle-check" class="size-5 text-success" />Every post scores 70 or more.</li>
+          }
+        </ul>
+      </div>
+
+      <div class="admin-panel flex flex-col gap-gutter-sm p-gutter-lg">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-headline text-headline-sm">Reader messages</h2>
+          <span class="text-body-sm text-on-surface-variant">{{ d.unreadMessages }} unhandled</span>
+        </div>
+        <ul class="flex flex-col">
+          @for (m of d.messages; track m.id) {
+            <li class="border-t border-outline-variant py-2 first:border-t-0">
+              <p class="text-body-md"><span class="font-medium">{{ m.name }}</span> <span class="text-on-surface-variant">· {{ m.topic }} · {{ m.createdAt | date: 'MMM d' }}</span></p>
+              <p class="line-clamp-2 text-body-sm text-on-surface-variant">{{ m.message }}</p>
+            </li>
+          } @empty {
+            <li class="flex items-center gap-2 text-body-md text-on-surface-variant"><app-icon name="inbox" class="size-5" />No new messages.</li>
+          }
+        </ul>
+      </div>
+    </section>
+  } @else if (data.isLoading()) {
+    <p class="text-on-surface-variant" role="status">Loading the dashboard…</p>
+  }
+</div>

@@ -1,0 +1,78 @@
+<ng-template #insertRow let-at="at">
+  <div class="group relative flex items-center justify-center py-1">
+    <span class="absolute inset-x-0 top-1/2 h-px bg-outline-variant opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true"></span>
+    <button
+      [id]="'insert-' + at"
+      type="button"
+      class="relative inline-flex min-h-8 items-center gap-1 rounded-full border border-outline-variant bg-surface px-3 text-body-sm text-on-surface-variant hover:border-primary hover:text-on-surface"
+      [attr.aria-expanded]="insertAt() === at"
+      aria-controls="block-menu"
+      (click)="openMenu(at)"
+    >
+      <app-icon name="plus" class="size-3.5" />
+      {{ at === items().length ? 'Add block' : 'Insert block here' }}
+    </button>
+  </div>
+  @if (insertAt() === at) {
+    <div id="block-menu" class="admin-panel mb-gutter-sm p-gutter-md shadow-soft" role="group" aria-label="Choose a block type" (keydown.escape)="closeMenu()">
+      <div class="mb-gutter-sm flex items-center gap-2">
+        <label for="block-menu-search" class="sr-only">Filter block types</label>
+        <input id="block-menu-search" type="search" class="input" placeholder="Filter blocks… (Esc closes)" [value]="filter()" (input)="filter.set(value($event))" />
+        <button type="button" class="icon-btn size-9" (click)="closeMenu()"><app-icon name="x" class="size-4" label="Close" /></button>
+      </div>
+      <ul class="grid grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-3">
+        @for (k of menu(); track k.type) {
+          <li>
+            <button type="button" class="flex w-full items-start gap-3 rounded-md p-2 text-left hover:bg-surface-container-low" (click)="insert(k)">
+              <span class="inline-flex size-8 shrink-0 items-center justify-center rounded bg-primary-container text-on-primary-container"><app-icon [name]="k.icon" class="size-4" /></span>
+              <span>
+                <span class="block text-body-md font-medium">{{ k.label }}</span>
+                <span class="block text-body-sm text-on-surface-variant">{{ k.hint }}</span>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="text-body-md text-on-surface-variant">No block matches “{{ filter() }}”.</li>
+        }
+      </ul>
+    </div>
+  }
+</ng-template>
+
+<div class="flex flex-col">
+  @if (items().length > 3) {
+    <div class="mb-gutter-sm flex justify-end gap-2 text-body-sm">
+      <button type="button" class="underline text-on-surface-variant hover:text-on-surface" (click)="collapseAll(true)">Collapse all</button>
+      <button type="button" class="underline text-on-surface-variant hover:text-on-surface" (click)="collapseAll(false)">Expand all</button>
+    </div>
+  }
+
+  @for (item of items(); track item.key; let i = $index, first = $first, last = $last) {
+    <ng-container *ngTemplateOutlet="insertRow; context: { at: i }" />
+    @let kind = kinds[item.block.type];
+    @let isCollapsed = collapsed().has(item.key);
+    <section [id]="'blk-' + item.key" tabindex="-1" class="admin-panel outline-none focus-visible:ring-2 focus-visible:ring-accent" [attr.aria-label]="kind.label + ' block ' + (i + 1)">
+      <div class="flex items-center gap-2 border-b border-outline-variant px-gutter-md py-1.5" [class.border-b-0]="isCollapsed">
+        <button type="button" class="flex min-w-0 flex-1 items-center gap-2 text-left" [attr.aria-expanded]="!isCollapsed" (click)="toggle(item.key)">
+          <app-icon [name]="kind.icon" class="size-4 text-primary" />
+          <span class="label-caps text-on-surface-variant">{{ kind.label }}</span>
+          @if (isCollapsed) {
+            <span class="truncate text-body-sm text-on-surface-variant">{{ summary(item.block) }}</span>
+          }
+        </button>
+        <div class="flex shrink-0 gap-0.5">
+          <button [id]="'blk-' + item.key + '-up'" type="button" class="icon-btn size-8" [disabled]="first" (click)="move(i, -1)"><app-icon name="arrow-up" class="size-4" [label]="'Move ' + kind.label + ' block up'" /></button>
+          <button [id]="'blk-' + item.key + '-down'" type="button" class="icon-btn size-8" [disabled]="last" (click)="move(i, 1)"><app-icon name="arrow-down" class="size-4" [label]="'Move ' + kind.label + ' block down'" /></button>
+          <button type="button" class="icon-btn size-8" (click)="duplicate(i)"><app-icon name="copy" class="size-4" [label]="'Duplicate ' + kind.label + ' block'" /></button>
+          <button type="button" class="icon-btn size-8 text-error" (click)="remove(i)"><app-icon name="trash" class="size-4" [label]="'Delete ' + kind.label + ' block'" /></button>
+        </div>
+      </div>
+      @if (!isCollapsed) {
+        <div class="p-gutter-md">
+          <app-block-form [block]="item.block" [uid]="'b' + item.key" (changed)="update(item.key, $event)" />
+        </div>
+      }
+    </section>
+  }
+  <ng-container *ngTemplateOutlet="insertRow; context: { at: items().length }" />
+</div>

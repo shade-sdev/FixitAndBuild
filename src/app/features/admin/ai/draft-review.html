@@ -1,0 +1,134 @@
+@let d = draft();
+@let p = idPrefix();
+<div class="flex flex-col gap-gutter-md">
+  <div class="grid gap-gutter-md sm:grid-cols-2">
+    <div>
+      <label [for]="p + '-category'" class="field-label"
+        >Category <span class="text-error" aria-hidden="true">*</span></label
+      >
+      <select
+        [id]="p + '-category'"
+        class="input"
+        [value]="category()"
+        (change)="category.set(value($event))"
+        [attr.aria-invalid]="tried() && !category()"
+        [attr.aria-describedby]="
+          categoryUnknown() || (tried() && !category()) ? p + '-category-note' : null
+        "
+      >
+        <option value="">Choose a category</option>
+        @for (c of categories.value() ?? []; track c.slug) {
+          <option [value]="c.slug" [selected]="c.slug === category()">{{ c.name }}</option>
+        }
+      </select>
+      @if (tried() && !category()) {
+        <p [id]="p + '-category-note'" class="field-error">Choose a category for the post.</p>
+      } @else if (categoryUnknown()) {
+        <p [id]="p + '-category-note'" class="field-hint">
+          The AI suggested “{{ d.category }}”, which isn’t a category here.
+        </p>
+      }
+    </div>
+    @if (editorial()) {
+      <div>
+        <label [for]="p + '-author'" class="field-label"
+          >Author <span class="text-error" aria-hidden="true">*</span></label
+        >
+        <select
+          [id]="p + '-author'"
+          class="input"
+          [value]="author()"
+          (change)="author.set(value($event))"
+          [attr.aria-invalid]="tried() && !author()"
+          [attr.aria-describedby]="tried() && !author() ? p + '-author-error' : null"
+        >
+          <option value="">Choose an author</option>
+          @for (a of authors.value() ?? []; track a.slug) {
+            <option [value]="a.slug" [selected]="a.slug === author()">{{ a.name }}</option>
+          }
+        </select>
+        @if (tried() && !author()) {
+          <p [id]="p + '-author-error'" class="field-error">
+            Choose whose byline the post carries.
+          </p>
+        }
+      </div>
+    } @else if (!author()) {
+      <p
+        class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-body-md text-error sm:col-span-2"
+      >
+        Your account isn’t linked to an author profile yet, so you can’t create posts. Ask an admin
+        to link it on the Users page.
+      </p>
+    }
+  </div>
+
+  @if (todo().length) {
+    <div class="rounded-md border border-outline-variant bg-surface-container p-gutter-md">
+      <h3 class="text-label-lg">Still to do before publishing</h3>
+      <ul class="mt-1 list-disc ps-5 text-body-md text-on-surface-variant">
+        @for (t of todo(); track t) {
+          <li>{{ t }}</li>
+        }
+      </ul>
+      <p class="mt-1 text-body-sm text-on-surface-variant">
+        You can create the draft now and finish these in the editor.
+      </p>
+    </div>
+  } @else {
+    <p class="flex items-center gap-2 text-body-md text-on-surface-variant">
+      <app-icon name="circle-check" class="size-4 text-primary" /> Ready to publish once you’ve
+      checked it over.
+    </p>
+  }
+
+  <div class="flex flex-wrap gap-gutter-sm">
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="create()">
+      <app-icon
+        [name]="saving() ? 'loader' : 'save'"
+        class="size-4"
+        [class.animate-spin]="saving()"
+      />
+      {{ saving() ? 'Creating draft…' : 'Create draft and open the editor' }}
+    </button>
+    <button
+      type="button"
+      class="btn-outline"
+      [attr.aria-expanded]="preview()"
+      [attr.aria-controls]="p + '-preview'"
+      (click)="preview.set(!preview())"
+    >
+      <app-icon name="eye" class="size-4" /> {{ preview() ? 'Hide preview' : 'Preview' }}
+    </button>
+  </div>
+
+  <div [id]="p + '-preview'">
+    @if (preview()) {
+      <article
+        class="mx-auto w-full max-w-[860px] overflow-hidden rounded-lg border border-outline-variant bg-surface"
+        aria-label="Preview"
+      >
+        <div class="flex flex-col gap-gutter-md p-gutter-lg">
+          @if (categoryName()) {
+            <span class="label-caps text-primary">{{ categoryName() }}</span>
+          }
+          <p class="font-headline text-display-lg text-balance">{{ d.title || 'Untitled post' }}</p>
+          @if (d.subtitle) {
+            <p class="text-title-lg font-normal text-on-surface-variant">{{ d.subtitle }}</p>
+          }
+        </div>
+        @if (d.hero; as h) {
+          <img
+            [src]="h.src"
+            [alt]="h.alt"
+            class="aspect-[16/9] w-full object-cover"
+            [style.object-position]="h | objectPosition"
+          />
+        }
+        <div class="p-gutter-lg">
+          <app-post-body [blocks]="previewBlocks()" />
+        </div>
+      </article>
+    }
+  </div>
+</div>

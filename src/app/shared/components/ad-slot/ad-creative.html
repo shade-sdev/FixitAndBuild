@@ -1,0 +1,42 @@
+@let c = creative();
+<a
+  [href]="c.url"
+  target="_blank"
+  rel="sponsored noopener"
+  class="flex overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low transition-colors hover:border-accent"
+  [class]="box() + (tall() ? ' flex-col' : ' items-center gap-gutter-md pr-gutter-lg')"
+  (click)="followed.emit()"
+>
+  @if (tall()) {
+    @if (c.image) {
+      <img [src]="c.image.src" [alt]="c.image.alt" class="h-[45%] w-full shrink-0 object-cover" [style.object-position]="c.image.focal ? c.image.focal.x + '% ' + c.image.focal.y + '%' : null" />
+    }
+    <span class="flex flex-1 flex-col justify-between gap-gutter-sm p-gutter-md">
+      <span class="label-caps text-primary">{{ advertiser() }}</span>
+      <span class="flex flex-col gap-1">
+        <span class="font-headline text-headline-sm text-balance">{{ c.headline }}</span>
+        @if (c.body) {
+          <span class="line-clamp-4 text-body-sm text-on-surface-variant">{{ c.body }}</span>
+        }
+      </span>
+      <span class="flex items-center justify-between gap-2">
+        <span class="text-label-lg text-primary">{{ c.cta }} →</span>
+        <span class="truncate text-body-sm text-on-surface-variant">{{ domain(c.url) }}</span>
+      </span>
+    </span>
+  } @else {
+    @if (c.image) {
+      <img [src]="c.image.src" [alt]="c.image.alt" class="aspect-square h-full shrink-0 object-cover" [style.object-position]="c.image.focal ? c.image.focal.x + '% ' + c.image.focal.y + '%' : null" />
+    } @else {
+      <span class="ml-gutter-lg inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
+        <app-icon name="megaphone" class="size-5" />
+      </span>
+    }
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="truncate text-title-md">{{ c.headline }}</span>
+      <span class="line-clamp-2 text-body-sm text-on-surface-variant">{{ c.body || advertiser() + ' · ' + domain(c.url) }}</span>
+    </span>
+    <span class="hidden text-label-lg whitespace-nowrap text-primary sm:inline">{{ c.cta }} →</span>
+  }
+  <span class="sr-only"> (advertisement from {{ advertiser() }}, opens in a new tab)</span>
+</a>

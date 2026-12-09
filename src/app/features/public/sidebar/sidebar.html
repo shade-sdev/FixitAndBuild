@@ -1,0 +1,69 @@
+<!-- Page-specific widgets (e.g. the article table of contents) go first. -->
+<ng-content />
+
+@if (showAds()) {
+  <app-ad-slot format="rectangle" />
+}
+
+@if (data(); as d) {
+  <section class="card flex w-[300px] flex-col gap-gutter-sm p-gutter-md" aria-labelledby="sidebar-popular">
+    <h2 id="sidebar-popular" class="border-b border-outline-variant pb-2 font-headline text-title-lg">{{ popularTitle() }}</h2>
+    <ol class="flex flex-col divide-y divide-outline-variant text-body-md">
+      @for (post of d.popular; track post.id; let i = $index) {
+        <li class="flex gap-2 py-2">
+          <span class="font-mono text-mono-sm text-primary tabular-nums" aria-hidden="true">{{ i + 1 }}.</span>
+          <a [routerLink]="['/posts', post.slug]" class="hover:text-primary">{{ post.title }}</a>
+        </li>
+      }
+    </ol>
+  </section>
+}
+
+<section class="card flex w-[300px] flex-col gap-gutter-sm p-gutter-md" aria-labelledby="sidebar-newsletter">
+  <div class="flex flex-col gap-1">
+    <h2 id="sidebar-newsletter" class="font-headline text-title-lg">{{ newsletterName() }}</h2>
+    <p class="text-body-sm text-on-surface-variant">One repair guide every Sunday morning.</p>
+  </div>
+  <app-newsletter-form variant="card" />
+</section>
+
+@if (data(); as d) {
+  @if (showCategories()) {
+    <section class="card flex w-[300px] flex-col gap-gutter-sm p-gutter-md" aria-labelledby="sidebar-categories">
+      <h2 id="sidebar-categories" class="border-b border-outline-variant pb-2 font-headline text-title-lg">Categories</h2>
+      <ul class="flex flex-col text-body-md">
+        @for (cat of d.categories; track cat.slug) {
+          <li>
+            <a [routerLink]="['/category', cat.slug]" class="flex min-h-9 items-center justify-between hover:text-primary">
+              <span>{{ cat.name }}</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                {{ cat.count }}<span class="sr-only"> posts</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (showTags()) {
+    <section class="card flex w-[300px] flex-col gap-gutter-sm p-gutter-md" aria-labelledby="sidebar-tags">
+      <h2 id="sidebar-tags" class="font-headline text-title-lg">Popular tags</h2>
+      <ul class="flex flex-wrap gap-1.5">
+        @for (tag of d.tags; track tag.slug) {
+          <li>
+            <a [routerLink]="['/tag', tag.slug]" class="inline-flex min-h-8 items-center rounded-full border border-outline-variant bg-surface-container-low px-2.5 text-body-sm hover:border-accent">
+              {{ tag.name }}
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}
+
+@if (showAds()) {
+  <div [class]="stickyAd() ? 'sticky top-24' : ''">
+    <app-ad-slot format="halfpage" />
+  </div>
+}

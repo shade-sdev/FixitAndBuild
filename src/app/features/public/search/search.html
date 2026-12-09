@@ -1,0 +1,88 @@
+@let d = data();
+<div class="page-container flex flex-col gap-gutter-xl py-gutter-xl">
+  <header class="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+    <p class="label-caps text-primary">Search</p>
+    <h1 class="font-headline text-display-lg-mobile lg:text-headline-lg">
+      @if (d) {
+        <span class="text-balance">“{{ d.query }}”</span>
+        <span class="ml-2 align-middle font-mono text-mono-sm text-on-surface-variant">
+          {{ d.posts.total }} {{ d.posts.total === 1 ? 'result' : 'results' }}
+        </span>
+      } @else {
+        Search the workshop
+      }
+    </h1>
+
+    <form [formRoot]="searchForm" role="search" class="flex max-w-2xl flex-col gap-gutter-sm sm:flex-row">
+      <label for="search-q" class="sr-only">Search articles</label>
+      <div class="relative flex-1">
+        <app-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-on-surface-variant" />
+        <input
+          #queryInput
+          id="search-q"
+          type="search"
+          enterkeyhint="search"
+          placeholder="Try “brass lamp” or “laptop fan”"
+          class="text-field pl-11"
+          [formField]="searchForm.q"
+        />
+      </div>
+      <button type="submit" class="btn-primary">Search</button>
+    </form>
+
+    @if (d) {
+      <nav aria-label="Filter by category" class="flex flex-wrap gap-gutter-xs">
+        <a
+          routerLink="/search"
+          [queryParams]="{ q: d.query }"
+          class="inline-flex min-h-11 items-center rounded-full border px-4 text-label-lg"
+          [class]="d.category ? 'border-outline-variant bg-surface-container' : 'border-primary bg-primary text-on-primary'"
+          [attr.aria-current]="d.category ? null : 'page'"
+        >All categories</a>
+        @for (cat of categories(); track cat.slug) {
+          <a
+            routerLink="/search"
+            [queryParams]="{ q: d.query, category: cat.slug }"
+            class="inline-flex min-h-11 items-center rounded-full border px-4 text-label-lg"
+            [class]="d.category === cat.slug ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant bg-surface-container'"
+            [attr.aria-current]="d.category === cat.slug ? 'page' : null"
+          >{{ cat.name }}</a>
+        }
+      </nav>
+    }
+  </header>
+
+  <div class="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12">
+    <section aria-label="Results" class="flex flex-col gap-gutter-lg lg:col-span-9">
+      @if (d) {
+        @if (d.posts.items.length) {
+          <ul class="flex flex-col gap-gutter-lg">
+            @for (post of d.posts.items; track post.id; let i = $index) {
+              <li><app-post-card [post]="post" layout="list" [headingLevel]="2" [priority]="i === 0" /></li>
+            }
+          </ul>
+          <app-pager [page]="d.posts.page" [pageCount]="d.posts.pageCount" />
+        } @else {
+          <div class="card flex flex-col items-start gap-gutter-sm p-gutter-lg">
+            <h2 class="font-headline text-headline-sm">No matches{{ d.category ? ' in this category' : '' }}</h2>
+            <p class="text-body-md text-on-surface-variant">
+              Check the spelling, use fewer words, or try a broader term like “wiring” or “sanding”.
+            </p>
+          </div>
+        }
+      }
+
+      @if (!d || !d.posts.items.length) {
+        @if (popular(); as p) {
+          <h2 class="font-headline text-headline-sm">Popular right now</h2>
+          <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+            @for (post of p.popular.slice(0, 3); track post.id) {
+              <li><app-post-card [post]="post" [priority]="true" /></li>
+            }
+          </ul>
+        }
+      }
+    </section>
+    <app-sidebar class="lg:col-span-3" [showAds]="false" />
+  </div>
+</div>

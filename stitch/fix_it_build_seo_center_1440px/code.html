@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Center — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });</script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <aside aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low border-r border-light-outline-variant flex flex-col justify-between py-4 px-3" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <a href="#dashboard" class="flex items-center gap-2.5 px-2">
+          <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center shrink-0"><i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i></span>
+          <span class="font-headline text-title-lg truncate">Fix It &amp; Build</span>
+        </a>
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="layout-dashboard" class="w-4 h-4" stroke-width="1.5"></i><span>Dashboard</span></a>
+          <a href="#posts" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-text" class="w-4 h-4" stroke-width="1.5"></i><span>Posts</span></a>
+          <a href="#taxonomies" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="tags" class="w-4 h-4" stroke-width="1.5"></i><span>Categories &amp; Tags</span></a>
+          <a href="#ads" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="megaphone" class="w-4 h-4" stroke-width="1.5"></i><span>Ads</span></a>
+          <a href="#seo" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container text-light-on-primary-container font-medium"><i data-lucide="search-check" class="w-4 h-4" stroke-width="1.5"></i><span>SEO</span></a>
+          <a href="#social" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i><span>Social</span></a>
+          <a href="#users" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="users" class="w-4 h-4" stroke-width="1.5"></i><span>Users</span></a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="settings" class="w-4 h-4" stroke-width="1.5"></i><span>Settings</span></a>
+        </nav>
+      </div>
+      <div class="px-2 pt-4 border-t border-light-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover">
+        <span class="font-title text-body-sm font-semibold truncate">Samira Vance</span>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant px-6 py-3 flex items-center justify-between">
+        <h1 class="font-headline text-headline-sm">SEO Center</h1>
+        <button type="button" class="min-h-10 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Run site audit</button>
+      </header>
+
+      <main class="p-6 flex flex-col gap-6 max-w-[1200px] w-full">
+
+        <!-- Top Row: Site-wide SEO Score + Sitemap Status + Structured Data -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex items-center justify-between">
+            <div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Site-wide SEO score</p>
+              <p class="font-headline text-display-lg text-success tabular-nums">91<span class="text-headline-sm text-light-on-surface-variant">/100</span></p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Healthy</span>
+          </div>
+          <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md">XML Sitemap</span>
+              <span class="px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">200 OK</span>
+            </div>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">/sitemap-index.xml · 583 URLs indexed</p>
+          </div>
+          <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col justify-between gap-2">
+            <span class="font-title text-title-md">Structured data (JSON-LD)</span>
+            <div class="flex flex-wrap gap-1.5 font-mono text-mono-sm">
+              <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant">Article</span>
+              <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant">HowTo</span>
+              <span class="px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant">FAQPage</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Issues Grouped by Severity + Redirects Manager -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm">Issues by severity</h2>
+            <div class="flex flex-col gap-2.5 text-body-sm">
+              <div class="p-3 rounded bg-cat-build-bg/60 border border-error/30 flex items-center justify-between">
+                <span class="font-medium text-cat-build-text">Critical: 1 post title exceeds 70 chars</span>
+                <a href="#fix1" class="font-label text-light-primary">Fix →</a>
+              </div>
+              <div class="p-3 rounded bg-cat-diy-bg/70 border border-warning/30 flex items-center justify-between">
+                <span class="font-medium text-cat-diy-text">Warning: 2 posts missing meta description</span>
+                <a href="#fix2" class="font-label text-light-primary">Fix →</a>
+              </div>
+              <div class="p-3 rounded bg-cat-home-bg/70 border border-success/30 flex items-center justify-between">
+                <span class="font-medium text-cat-home-text">Passed: Canonical tags &amp; mobile viewport</span>
+                <span class="font-mono text-mono-sm">100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm">Redirects manager</h2>
+              <button type="button" class="min-h-8 px-3 rounded border border-light-outline-variant font-label text-body-sm">+ Add redirect</button>
+            </div>
+            <table class="w-full text-left font-mono text-mono-sm">
+              <thead class="border-b border-light-outline-variant text-light-on-surface-variant">
+                <tr><th class="py-2">From</th><th class="py-2">To</th><th class="py-2 text-right">Type</th></tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr><td class="py-2">/old-lamp-guide</td><td class="py-2 text-light-primary">/diy-repairs/rewire-brass-lamp</td><td class="py-2 text-right">301</td></tr>
+                <tr><td class="py-2">/winter-tools-2025</td><td class="py-2 text-light-primary">/tools-reviews/track-saws</td><td class="py-2 text-right">302</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- robots.txt Editor + Default Meta & OG Settings -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm">robots.txt editor</h2>
+              <button type="button" class="min-h-8 px-3 rounded bg-light-primary text-light-on-primary font-label text-body-sm">Save</button>
+            </div>
+            <textarea aria-label="robots.txt content" rows="5" class="p-3 rounded bg-dark-surface text-dark-on-surface font-mono text-mono-sm">User-agent: *
+Allow: /
+Disallow: /admin/
+Sitemap: https://fixitandbuild.com/sitemap-index.xml</textarea>
+          </div>
+
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm">Default Meta &amp; Open Graph</h2>
+            <div class="flex flex-col gap-1">
+              <label for="og-pattern" class="font-label text-body-sm font-medium">Title template</label>
+              <input id="og-pattern" type="text" value="{{title}} — Fix It &amp; Build" class="min-h-9 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="og-fallback" class="font-label text-body-sm font-medium">Fallback OG image</label>
+              <input id="og-fallback" type="text" value="/images/hero_workbench.jpg" class="min-h-9 px-3 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

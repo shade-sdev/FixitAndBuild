@@ -1,0 +1,24 @@
+<div class="page-container flex flex-col gap-section py-section">
+  <section class="mx-auto flex max-w-xl flex-col items-center gap-gutter-md text-center">
+    <span class="inline-flex size-16 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+      <app-icon name="circle-check" class="size-8" />
+    </span>
+    <p class="label-caps text-primary">Subscribed</p>
+    <h1 class="font-headline text-display-lg-mobile text-balance lg:text-headline-lg">You're on the {{ newsletterName }} list</h1>
+    <p class="text-body-lg text-on-surface-variant">
+      Look out for the next issue on Sunday morning. While you're here, start with three reader favourites.
+    </p>
+    <a routerLink="/" class="btn-outline">Back to the home page</a>
+  </section>
+
+  @if (sidebar(); as s) {
+    <section aria-labelledby="suggested-title" class="flex flex-col gap-gutter-md">
+      <h2 id="suggested-title" class="font-headline text-headline-md">Suggested reads</h2>
+      <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
+        @for (post of s.popular.slice(0, 3); track post.id) {
+          <li><app-post-card [post]="post" [priority]="true" /></li>
+        }
+      </ul>
+    </section>
+  }
+</div>

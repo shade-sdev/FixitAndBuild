@@ -1,0 +1,146 @@
+@if (data(); as d) {
+  @let post = d.post;
+  @let adsOn = !post.ads?.disabled;
+  <app-reading-progress />
+
+  <!-- Re-create the page per post so the sticky table of contents re-observes the new headings. -->
+  @for (p of [post]; track p.id) {
+    <article class="page-container flex flex-col gap-gutter-xl py-gutter-xl" [attr.aria-labelledby]="'title-' + p.id">
+      <app-breadcrumbs [crumbs]="crumbs()" />
+
+      <header class="flex max-w-4xl flex-col gap-gutter-md">
+        <app-category-chip [category]="p.category" size="md" />
+        <h1 [id]="'title-' + p.id" class="font-headline text-display-lg-mobile text-balance lg:text-display-lg">{{ p.title }}</h1>
+        <p class="max-w-prose text-body-lg text-pretty text-on-surface-variant md:text-title-lg md:font-normal">{{ p.subtitle }}</p>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-y border-outline-variant py-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <img [ngSrc]="p.author.avatar.src" alt="" width="44" height="44" class="size-11 rounded-full border border-outline-variant object-cover" />
+            <div>
+              <p class="text-title-md">
+                <span class="sr-only">By </span><a [routerLink]="['/author', p.author.slug]" class="hover:text-primary" rel="author">{{ p.author.name }}</a>
+              </p>
+              <p class="text-body-sm text-on-surface-variant tabular-nums">
+                @if (p.updatedAt !== p.publishedAt) {
+                  Updated <time [attr.datetime]="p.updatedAt">{{ p.updatedAt | date: 'MMM d, y' }}</time>
+                } @else {
+                  <time [attr.datetime]="p.publishedAt">{{ p.publishedAt | date: 'MMM d, y' }}</time>
+                }
+                · {{ p.readMinutes | readTime }}
+              </p>
+            </div>
+          </div>
+          <app-share-buttons [url]="url()" [title]="p.title" [image]="shareImage()" />
+        </div>
+      </header>
+
+      <figure class="flex flex-col gap-gutter-xs">
+        <div class="relative aspect-video max-h-[560px] w-full overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low lg:aspect-[21/9]">
+          <img [ngSrc]="p.hero.src" [style.object-position]="p.hero | objectPosition" [alt]="p.hero.alt" fill priority sizes="100vw" class="object-cover" />
+        </div>
+        @if (p.hero.caption || p.hero.credit) {
+          <figcaption class="flex flex-wrap justify-between gap-gutter-sm text-body-sm text-on-surface-variant">
+            <span>{{ p.hero.caption }}</span>
+            @if (p.hero.credit) {
+              <span class="font-mono text-mono-sm">Photo: {{ p.hero.credit }}</span>
+            }
+          </figcaption>
+        }
+      </figure>
+
+      <div class="grid grid-cols-1 gap-gutter-xl pt-gutter-md xl:grid-cols-12">
+        <aside aria-label="Share this article" class="hidden xl:col-span-1 xl:block">
+          <div class="sticky top-28 flex justify-center">
+            <app-share-buttons layout="vertical" [url]="url()" [title]="p.title" [image]="shareImage()" [networks]="['facebook', 'x', 'pinterest', 'linkedin']" />
+          </div>
+        </aside>
+
+        <div class="mx-auto w-full max-w-[720px] xl:col-span-7">
+          <app-post-body [blocks]="blocks()" [ads]="p.ads" [toc]="toc()" />
+
+          <!-- After the article -->
+          <div class="mt-section flex flex-col gap-gutter-xl">
+            <div class="flex flex-col gap-gutter-md border-t border-outline-variant pt-gutter-lg sm:flex-row sm:items-center sm:justify-between">
+              <ul class="flex flex-wrap gap-gutter-xs" aria-label="Tags">
+                @for (tag of p.tags; track tag.slug) {
+                  <li>
+                    <a [routerLink]="['/tag', tag.slug]" class="inline-flex min-h-9 items-center gap-1 rounded-full border border-outline-variant bg-surface-container-low px-3 text-body-sm hover:border-accent">
+                      <app-icon name="hash" class="size-3.5 text-on-surface-variant" />{{ tag.name }}
+                    </a>
+                  </li>
+                }
+              </ul>
+              @defer (on immediate; hydrate on viewport) {
+                <app-helpful-vote [slug]="p.slug" />
+              }
+            </div>
+
+            <div class="card p-gutter-lg">
+              @defer (on immediate; hydrate on viewport) {
+                <app-share-buttons layout="large" [url]="url()" [title]="p.title" [image]="shareImage()" />
+              }
+            </div>
+
+            <section class="card flex flex-col gap-gutter-md p-gutter-lg sm:flex-row" aria-labelledby="author-bio">
+              <img [ngSrc]="p.author.avatar.src" [alt]="p.author.avatar.alt" width="96" height="96" class="size-24 shrink-0 rounded-full object-cover" />
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="label-caps text-on-surface-variant">Written by</span>
+                <h2 id="author-bio" class="font-headline text-headline-sm">{{ p.author.name }}</h2>
+                <p class="text-body-sm text-primary">{{ p.author.role }}</p>
+                <p class="text-body-md text-on-surface-variant">{{ p.author.bio }}</p>
+                <a [routerLink]="['/author', p.author.slug]" class="link-inline self-start text-body-sm">More from {{ p.author.name }}</a>
+              </div>
+            </section>
+
+            @if (d.previous || d.next) {
+              <nav aria-label="More posts" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+                @if (d.previous; as prev) {
+                  <a [routerLink]="['/posts', prev.slug]" rel="prev" class="card flex flex-col gap-1 p-gutter-md transition-colors hover:border-accent">
+                    <span class="flex items-center gap-1 label-caps text-on-surface-variant"><app-icon name="arrow-left" class="size-3.5" /> Previous</span>
+                    <span class="font-headline text-title-lg">{{ prev.title }}</span>
+                  </a>
+                } @else {
+                  <span></span>
+                }
+                @if (d.next; as next) {
+                  <a [routerLink]="['/posts', next.slug]" rel="next" class="card flex flex-col items-end gap-1 p-gutter-md text-right transition-colors hover:border-accent">
+                    <span class="flex items-center gap-1 label-caps text-on-surface-variant">Next <app-icon name="arrow-right" class="size-3.5" /></span>
+                    <span class="font-headline text-title-lg">{{ next.title }}</span>
+                  </a>
+                }
+              </nav>
+            }
+          </div>
+        </div>
+
+        @defer (on immediate; hydrate on viewport) {
+          <app-sidebar class="xl:col-span-4" [showAds]="adsOn" [stickyAd]="toc().length < 2" popularTitle="Popular right now" [showTags]="false">
+            @if (toc().length > 1) {
+              <div class="sticky top-28 z-10 order-last hidden xl:block">
+                <app-table-of-contents variant="sticky" [entries]="toc()" />
+              </div>
+            }
+          </app-sidebar>
+        }
+      </div>
+    </article>
+  }
+
+  <section aria-labelledby="related-title" class="page-container flex flex-col gap-gutter-lg py-gutter-xl">
+    <h2 id="related-title" class="border-b border-outline-variant pb-gutter-sm font-headline text-headline-md">Keep reading</h2>
+    @defer (on immediate; hydrate on viewport) {
+      <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
+        @for (related of d.related; track related.id) {
+          <li><app-post-card [post]="related" /></li>
+        }
+      </ul>
+    }
+    @if (adsOn) {
+      @defer (on immediate; hydrate on viewport) {
+        <app-ad-slot format="leaderboard" class="pt-gutter-lg" />
+      }
+    }
+  </section>
+} @else {
+  <app-not-found />
+}

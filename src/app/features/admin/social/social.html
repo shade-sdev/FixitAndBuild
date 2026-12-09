@@ -1,0 +1,515 @@
+<div class="flex flex-col gap-gutter-lg">
+  <div>
+    <h1 class="font-headline text-headline-lg">Social</h1>
+    <p class="text-body-md text-on-surface-variant">
+      Make share images for a post and schedule it for Facebook, Instagram, X, Pinterest and
+      LinkedIn.
+      @if (status.value(); as s) {
+        @if (s.facebookConnected && s.instagramConnected) {
+          Facebook and Instagram
+          @if (s.instagramUsername) {
+            (&#64;{{ s.instagramUsername }})
+          }
+          posts go out by themselves at their time; the others wait here for you to share them.
+        } @else if (s.facebookConnected) {
+          Facebook posts go out by themselves at their time; the others wait here for you to share
+          them. Instagram isn’t connected{{ s.instagramProblem ? ': ' + s.instagramProblem : '.' }}
+        } @else {
+          Facebook and Instagram aren’t connected (see Settings), so every network is shared by hand
+          from the queue.
+        }
+      }
+    </p>
+  </div>
+
+  <app-admin-tabs [tabs]="tabs()" label="Social" prefix="social" [(selected)]="tab" />
+
+  <!-- Queue -->
+  <div
+    role="tabpanel"
+    id="social-panel-queue"
+    aria-labelledby="social-tab-queue"
+    [hidden]="tab() !== 'queue'"
+    class="flex flex-col gap-gutter-lg"
+  >
+    <section class="flex flex-col gap-gutter-sm" aria-labelledby="queue-title">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <h2 id="queue-title" tabindex="-1" class="text-title-lg outline-none">Up next</h2>
+        <button type="button" class="btn-primary btn-sm" (click)="tab.set('new')">
+          <app-icon name="plus" class="size-4" />Share a post
+        </button>
+      </div>
+      @if (queue.value(); as all) {
+        @if (!upcoming().length) {
+          <p class="admin-panel p-gutter-md text-on-surface-variant">Nothing queued.</p>
+        } @else {
+          <ul class="admin-panel divide-y divide-outline-variant">
+            @for (item of upcoming(); track item.id) {
+              <li class="flex flex-col gap-gutter-sm p-gutter-md sm:flex-row sm:items-start">
+                <span
+                  class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container-high"
+                >
+                  <app-icon [name]="info[item.network].icon" class="size-5" />
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="font-medium">
+                    {{ info[item.network].label }} ·
+                    <a class="link-inline" [routerLink]="['/admin/posts', item.post.id]">{{
+                      item.post.title
+                    }}</a>
+                  </p>
+                  <p class="text-body-sm text-on-surface-variant">
+                    @switch (item.status) {
+                      @case ('sending') {
+                        Posting now…
+                      }
+                      @case ('failed') {
+                        <span class="text-error">Failed: {{ item.error }}</span>
+                      }
+                      @default {
+                        @if (due(item)) {
+                          {{
+                            automatic(item)
+                              ? 'Due now: goes out within a few minutes'
+                              : 'Due now: share it by hand'
+                          }}
+                        } @else {
+                          {{ automatic(item) ? 'Posts' : 'Reminder' }}
+                          {{ item.scheduledAt | date: 'EEE d MMM, HH:mm' }}
+                        }
+                      }
+                    }
+                  </p>
+                  <p class="mt-1 line-clamp-3 text-body-md whitespace-pre-line">
+                    {{ item.message }}
+                  </p>
+                </div>
+                <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                  @if (item.status === 'failed') {
+                    <button type="button" class="btn-outline btn-sm" (click)="retry(item)">
+                      <app-icon name="rotate-ccw" class="size-4" />Retry
+                    </button>
+                  } @else if (item.status === 'queued') {
+                    @if (automatic(item)) {
+                      <button type="button" class="btn-outline btn-sm" (click)="postNow(item)">
+                        <app-icon name="send" class="size-4" />Post now
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-sm"
+                        [class]="due(item) ? 'btn-primary' : 'btn-outline'"
+                        (click)="shareByHand(item)"
+                      >
+                        <app-icon name="external-link" class="size-4" />Share on
+                        {{ info[item.network].label
+                        }}<span class="sr-only"> (opens in a new tab)</span>
+                      </button>
+                      @if (opened().has(item.id)) {
+                        <button type="button" class="btn-outline btn-sm" (click)="markShared(item)">
+                          <app-icon name="check" class="size-4" />Mark as shared
+                        </button>
+                      }
+                    }
+                  }
+                  @if (item.status !== 'sending') {
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      (click)="remove(item)"
+                      [attr.aria-label]="
+                        'Remove the ' +
+                        info[item.network].label +
+                        ' post for “' +
+                        item.post.title +
+                        '”'
+                      "
+                    >
+                      <app-icon name="trash" class="size-4" />
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (shared().length) {
+          <h2 class="mt-gutter-md text-title-lg">Shared</h2>
+          <ul class="admin-panel divide-y divide-outline-variant">
+            @for (item of shared(); track item.id) {
+              <li class="flex items-center gap-gutter-sm p-gutter-md">
+                <app-icon [name]="info[item.network].icon" class="size-5 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate">{{ item.post.title }}</p>
+                  <p class="text-body-sm text-on-surface-variant">
+                    {{ info[item.network].label }} · {{ item.sentAt | date: 'd MMM, HH:mm' }}
+                    @if (item.createdBy) {
+                      · by {{ item.createdBy }}
+                    }
+                  </p>
+                </div>
+                @if (item.externalUrl) {
+                  <a
+                    class="btn-outline btn-sm"
+                    [href]="item.externalUrl"
+                    target="_blank"
+                    rel="noopener"
+                    >View<span class="sr-only">
+                      on {{ info[item.network].label }} (opens in a new tab)</span
+                    ></a
+                  >
+                }
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="remove(item)"
+                  [attr.aria-label]="
+                    'Remove from history: ' + info[item.network].label + ', ' + item.post.title
+                  "
+                >
+                  <app-icon name="trash" class="size-4" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      } @else if (queue.error()) {
+        <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">
+          The queue couldn’t be loaded.
+        </p>
+      } @else {
+        <p class="text-on-surface-variant" role="status">Loading the queue…</p>
+      }
+    </section>
+  </div>
+
+  <!-- New share -->
+  <div
+    role="tabpanel"
+    id="social-panel-new"
+    aria-labelledby="social-tab-new"
+    [hidden]="tab() !== 'new'"
+    class="flex flex-col gap-gutter-lg"
+  >
+    @if (chosen(); as c) {
+      <div class="admin-panel flex flex-wrap items-center gap-gutter-sm p-gutter-md">
+        @if (c.post.hero?.src; as src) {
+          <img [src]="src" alt="" class="size-14 rounded-md object-cover" />
+        }
+        <div class="min-w-0 flex-1">
+          <h2 id="share-chosen" tabindex="-1" class="text-title-md outline-none">
+            {{ c.post.title }}
+          </h2>
+          <p class="text-body-sm text-on-surface-variant">
+            {{ c.row.category?.name }} ·
+            {{
+              c.row.state === 'scheduled'
+                ? 'Goes live ' + (c.row.publishedAt | date: 'd MMM, HH:mm')
+                : 'Published ' + (c.row.publishedAt | date: 'd MMM y')
+            }}
+          </p>
+        </div>
+        <button type="button" class="btn-outline btn-sm" (click)="changePost()">
+          Choose another post
+        </button>
+      </div>
+
+      <!-- Images -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="share-images-title">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="share-images-title" tabindex="-1" class="text-title-lg outline-none">Share images</h2>
+          <button
+            type="button"
+            class="btn-outline btn-sm"
+            [disabled]="generating()"
+            (click)="generate()"
+          >
+            <app-icon
+              [name]="generating() ? 'loader' : 'rotate-ccw'"
+              class="size-4"
+              [class.animate-spin]="generating()"
+            />Make them again
+          </button>
+        </div>
+        @if (imageError(); as e) {
+          <p
+            class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error"
+            role="alert"
+          >
+            {{ e }}
+          </p>
+        } @else if (generating()) {
+          <p class="text-on-surface-variant" role="status">Making the images…</p>
+        }
+        @if (images().length) {
+          <ul class="grid grid-cols-1 items-start gap-gutter-md md:grid-cols-[2fr_1.4fr_1fr]">
+            @for (g of images(); track g.size) {
+              @let s = sizes.find((x) => x.id === g.size)!;
+              <li class="admin-panel flex flex-col gap-gutter-sm p-gutter-sm">
+                <img
+                  [src]="g.url"
+                  [alt]="s.label + ' share image: ' + c.post.title"
+                  class="w-full rounded-md"
+                  [style.aspect-ratio]="s.width + '/' + s.height"
+                />
+                <div>
+                  <p class="font-medium">
+                    {{ s.label }}
+                    <span class="font-normal text-on-surface-variant"
+                      >· {{ s.width }} × {{ s.height }}</span
+                    >
+                  </p>
+                  <p class="text-body-sm text-on-surface-variant">{{ s.use }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <a class="btn-outline btn-sm" [href]="g.url" [download]="fileName(g.size)"
+                    ><app-icon name="download" class="size-4" />Download<span class="sr-only">
+                      the {{ s.label }} image</span
+                    ></a
+                  >
+                  @if (g.size === 'og') {
+                    <button
+                      type="button"
+                      class="btn-outline btn-sm"
+                      [disabled]="savingImage() !== null"
+                      (click)="save(g, true)"
+                    >
+                      <app-icon
+                        [name]="savingImage() === g.size ? 'loader' : 'image'"
+                        class="size-4"
+                        [class.animate-spin]="savingImage() === g.size"
+                      />
+                      {{
+                        c.post.seo.ogImage && c.post.seo.ogImage === g.saved
+                          ? 'Is the share image'
+                          : 'Use as the post’s share image'
+                      }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-outline btn-sm"
+                      [disabled]="savingImage() !== null || !!g.saved"
+                      (click)="save(g, false)"
+                    >
+                      <app-icon
+                        [name]="savingImage() === g.size ? 'loader' : g.saved ? 'check' : 'upload'"
+                        class="size-4"
+                        [class.animate-spin]="savingImage() === g.size"
+                      />
+                      {{ g.saved ? 'In the library' : 'Save to the library'
+                      }}<span class="sr-only"> ({{ s.label }})</span>
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- Compose -->
+      <section
+        class="admin-panel flex flex-col gap-gutter-md p-gutter-md"
+        aria-labelledby="share-compose-title"
+      >
+        <h2 id="share-compose-title" class="text-title-lg">Schedule it</h2>
+        @if (composeError(); as e) {
+          <p
+            id="share-error"
+            tabindex="-1"
+            class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error"
+            role="alert"
+          >
+            {{ e }}
+          </p>
+        }
+        @let m = composer();
+        <fieldset>
+          <legend class="field-label mb-2">Networks</legend>
+          <div class="flex flex-wrap gap-2">
+            @for (n of networks; track n) {
+              <label
+                class="flex items-center gap-2 rounded-full border border-outline-variant px-3 py-1.5 text-body-md has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container"
+              >
+                <input
+                  [id]="'share-net-' + n"
+                  type="checkbox"
+                  class="size-4 accent-primary"
+                  [checked]="m.networks.includes(n)"
+                  (change)="toggleNetwork(n, checked($event))"
+                />
+                <app-icon [name]="info[n].icon" class="size-4" />{{ info[n].label }}
+              </label>
+            }
+          </div>
+        </fieldset>
+        <div>
+          <label for="share-message" class="field-label">Message</label>
+          <textarea
+            id="share-message"
+            class="input"
+            rows="5"
+            [value]="m.message"
+            (input)="patchComposer({ message: value($event) })"
+            aria-describedby="share-message-hint"
+          ></textarea>
+          <p id="share-message-hint" class="field-hint">
+            The link to the post is added for you{{ m.networks.includes('instagram') ? ' (not on Instagram, where links can’t be clicked: mention “link in bio” if you like)' : '' }}.
+            @for (n of m.networks; track n) {
+              @if (info[n].limit) {
+                <span [class.text-error]="lengths()[n] > info[n].limit!">
+                  {{ info[n].label }}: {{ lengths()[n] }}/{{ info[n].limit }}.</span
+                >
+              }
+            }
+          </p>
+        </div>
+        @if (m.networks.includes('pinterest') || m.networks.includes('instagram')) {
+          @let forInstagram = m.networks.includes('instagram');
+          <fieldset aria-describedby="share-image-hint">
+            <legend class="field-label mb-2">
+              Image for {{ forInstagram ? (m.networks.includes('pinterest') ? 'Instagram and Pinterest' : 'Instagram') : 'Pinterest' }}
+            </legend>
+            <p id="share-image-hint" class="field-hint mb-2">
+              @if (forInstagram) {
+                Instagram takes JPEG images only, and its captions can’t hold clickable links. Unless
+                you pick one here, it gets the square share image (saved to the library for you).
+              } @else if (!imageChoices().length) {
+                Save a share image to the library first (the story size suits Pinterest).
+              }
+            </p>
+            <div class="flex flex-wrap gap-gutter-sm">
+              @for (img of imageChoices(); track img.url) {
+                <label
+                  class="flex items-center gap-2 rounded-md border border-outline-variant p-2 text-body-md has-[:checked]:border-primary has-[:disabled]:opacity-60"
+                >
+                  <input
+                    type="radio"
+                    name="share-image"
+                    class="size-4 accent-primary"
+                    [checked]="m.imageUrl === img.url"
+                    [disabled]="forInstagram && !img.jpeg"
+                    (change)="patchComposer({ imageUrl: img.url })"
+                  />
+                  <img [src]="img.url" alt="" class="size-12 rounded object-cover" />{{ img.label }}
+                  @if (forInstagram && !img.jpeg) {
+                    <span class="text-body-sm text-on-surface-variant">(not JPEG)</span>
+                  }
+                </label>
+              }
+            </div>
+          </fieldset>
+        }
+        <fieldset class="flex flex-col gap-2">
+          <legend class="field-label mb-1">When</legend>
+          <label class="flex items-center gap-2 text-body-md">
+            <input
+              type="radio"
+              name="share-when"
+              class="size-4 accent-primary"
+              [checked]="m.when === 'now'"
+              (change)="patchComposer({ when: 'now' })"
+              [disabled]="c.row.state === 'scheduled'"
+            />
+            {{ c.row.state === 'scheduled' ? 'As soon as it’s live' : 'Now' }}
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-2 text-body-md">
+              <input
+                type="radio"
+                name="share-when"
+                class="size-4 accent-primary"
+                [checked]="m.when === 'later'"
+                (change)="patchComposer({ when: 'later' })"
+              />
+              Later
+            </label>
+            @if (m.when === 'later') {
+              <label for="share-at" class="sr-only">Date and time</label>
+              <input
+                id="share-at"
+                type="datetime-local"
+                class="input w-auto"
+                [value]="m.at"
+                (input)="patchComposer({ at: value($event) })"
+              />
+            }
+          </div>
+          @if (c.row.state === 'scheduled') {
+            <p class="field-hint">
+              The post isn’t live yet, so nothing is shared before
+              {{ c.row.publishedAt | date: 'd MMM, HH:mm' }}.
+            </p>
+          }
+        </fieldset>
+        <div>
+          <button type="button" class="btn-primary" [disabled]="queuing()" (click)="queueIt()">
+            <app-icon
+              [name]="queuing() ? 'loader' : 'send'"
+              class="size-4"
+              [class.animate-spin]="queuing()"
+            />Add to the queue
+          </button>
+        </div>
+      </section>
+    } @else {
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="share-pick-title">
+        <h2 id="share-pick-title" class="text-title-lg">Choose a post</h2>
+        <div class="max-w-md">
+          <label for="share-search" class="sr-only">Search published posts</label>
+          <input
+            id="share-search"
+            type="search"
+            class="input"
+            placeholder="Search published and scheduled posts"
+            [value]="search()"
+            (input)="search.set(value($event))"
+          />
+        </div>
+        @if (posts.value(); as list) {
+          @if (!list.length) {
+            <p class="text-on-surface-variant">No published posts match.</p>
+          } @else {
+            <ul class="admin-panel divide-y divide-outline-variant" aria-live="polite">
+              @for (p of list; track p.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-gutter-sm p-gutter-sm text-left hover:bg-surface-container-high"
+                    [disabled]="loadingPost()"
+                    (click)="choose(p)"
+                  >
+                    @if (p.hero?.src; as src) {
+                      <img [src]="src" alt="" class="size-12 shrink-0 rounded-md object-cover" />
+                    } @else {
+                      <span class="size-12 shrink-0 rounded-md bg-surface-container-high"></span>
+                    }
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate font-medium">{{ p.title }}</span>
+                      <span class="block text-body-sm text-on-surface-variant">
+                        {{ p.category?.name }} ·
+                        {{
+                          p.state === 'scheduled'
+                            ? 'scheduled ' + (p.publishedAt | date: 'd MMM')
+                            : (p.publishedAt | date: 'd MMM y')
+                        }}
+                      </span>
+                    </span>
+                    <app-icon
+                      name="chevron-right"
+                      class="size-4 shrink-0 text-on-surface-variant"
+                    />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="text-on-surface-variant" role="status">Loading posts…</p>
+        }
+      </section>
+    }
+  </div>
+</div>

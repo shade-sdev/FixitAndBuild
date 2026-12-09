@@ -1,0 +1,178 @@
+<section class="admin-panel p-gutter-md" aria-labelledby="camp-title">
+  <h2 id="camp-title" class="mb-gutter-md text-title-lg">{{ campaign() ? 'Edit campaign' : 'New campaign' }}</h2>
+  @if (serverError(); as e) {
+    <p id="camp-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+  }
+  <form #formEl [formRoot]="campaignForm" (submit)="focusFirstError()" class="grid grid-cols-1 gap-gutter-lg xl:grid-cols-[minmax(0,1fr)_340px]" novalidate>
+    <div class="flex flex-col gap-gutter-lg">
+      <!-- Booking -->
+      <fieldset class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+        <legend class="mb-gutter-sm text-title-md">Booking</legend>
+        <div>
+          <label for="camp-advertiser" class="field-label">Advertiser</label>
+          <select id="camp-advertiser" class="input" (change)="setAdvertiser($event)">
+            @for (a of advertisers(); track a.id) {
+              <option [value]="a.id" [selected]="a.id === model().advertiserId">{{ a.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="camp-name" class="field-label">Campaign name</label>
+          <input id="camp-name" class="input" placeholder="e.g. Spring drill sale" [formField]="campaignForm.name" [attr.aria-invalid]="!!error(campaignForm.name)" [attr.aria-describedby]="error(campaignForm.name) ? 'camp-name-error' : null" />
+          @if (error(campaignForm.name); as e) {
+            <p id="camp-name-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="camp-start" class="field-label">Starts</label>
+          <input id="camp-start" type="date" class="input" [formField]="campaignForm.startsOn" [attr.aria-invalid]="!!error(campaignForm.startsOn)" [attr.aria-describedby]="error(campaignForm.startsOn) ? 'camp-start-error' : null" />
+          @if (error(campaignForm.startsOn); as e) {
+            <p id="camp-start-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="camp-end" class="field-label">Ends <span class="font-normal text-on-surface-variant">(optional)</span></label>
+          <input id="camp-end" type="date" class="input" [formField]="campaignForm.endsOn" [attr.aria-invalid]="!!error(campaignForm.endsOn)" [attr.aria-describedby]="error(campaignForm.endsOn) ? 'camp-end-error' : 'camp-end-hint'" />
+          <p id="camp-end-hint" class="field-hint">Runs through the end of this day (UTC). Empty = until you pause it.</p>
+          @if (error(campaignForm.endsOn); as e) {
+            <p id="camp-end-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <label class="flex items-center gap-2 text-body-md sm:col-span-2">
+          <input type="checkbox" class="size-4 accent-primary" [formField]="campaignForm.active" />
+          Active (untick to pause without losing the booking)
+        </label>
+      </fieldset>
+
+      <!-- Placements -->
+      <fieldset [attr.aria-describedby]="triedSubmit() && !placements().length ? 'camp-place-error' : null">
+        <legend class="mb-gutter-sm text-title-md">Placements</legend>
+        <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          @for (f of formats; track f) {
+            <li>
+              <label class="flex h-full items-start gap-2 rounded-md border border-outline-variant p-gutter-sm text-body-md has-[:checked]:border-primary">
+                <input
+                  [id]="'camp-place-' + f"
+                  type="checkbox"
+                  class="mt-1 size-4 accent-primary"
+                  [checked]="placements().includes(f)"
+                  (change)="togglePlacement(f, checked($event))"
+                  [attr.aria-invalid]="triedSubmit() && !placements().length ? true : null"
+                />
+                <span>
+                  {{ placementInfo[f].label }} <span class="text-on-surface-variant">· {{ placementInfo[f].size }}</span>
+                  <span class="block text-body-sm text-on-surface-variant">{{ placementInfo[f].where }}</span>
+                </span>
+              </label>
+            </li>
+          }
+        </ul>
+        @if (triedSubmit() && !placements().length) {
+          <p id="camp-place-error" class="field-error">Choose at least one placement.</p>
+        }
+      </fieldset>
+
+      <!-- Targeting -->
+      <fieldset class="flex flex-col gap-gutter-md">
+        <legend class="mb-gutter-sm text-title-md">Targeting</legend>
+        <div role="group" aria-labelledby="camp-cat-label" aria-describedby="camp-cat-hint">
+          <p id="camp-cat-label" class="field-label">Categories</p>
+          <p id="camp-cat-hint" class="field-hint mb-2">Show only on posts and pages of these categories. None ticked = everywhere.</p>
+          <div class="flex flex-wrap gap-2">
+            @for (c of categories(); track c.slug) {
+              <label class="flex items-center gap-2 rounded-full border border-outline-variant px-3 py-1 text-body-md has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container">
+                <input type="checkbox" class="size-4 accent-primary" [checked]="targets().includes(c.slug)" (change)="toggleTarget(c.slug, checked($event))" />
+                {{ c.name }}
+              </label>
+            }
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+          <div>
+            <label for="camp-cap" class="field-label">Frequency cap</label>
+            <input id="camp-cap" type="number" inputmode="numeric" class="input" [formField]="campaignForm.freqCap" [attr.aria-invalid]="!!error(campaignForm.freqCap)" [attr.aria-describedby]="error(campaignForm.freqCap) ? 'camp-cap-error' : 'camp-cap-hint'" />
+            <p id="camp-cap-hint" class="field-hint">Most times one reader sees it per day. 0 = no cap.</p>
+            @if (error(campaignForm.freqCap); as e) {
+              <p id="camp-cap-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="camp-weight" class="field-label">Weight</label>
+            <input id="camp-weight" type="number" inputmode="numeric" class="input" [formField]="campaignForm.weight" [attr.aria-invalid]="!!error(campaignForm.weight)" [attr.aria-describedby]="error(campaignForm.weight) ? 'camp-weight-error' : 'camp-weight-hint'" />
+            <p id="camp-weight-hint" class="field-hint">When campaigns share a slot, weight 3 shows three times as often as weight 1.</p>
+            @if (error(campaignForm.weight); as e) {
+              <p id="camp-weight-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Creative -->
+      <fieldset class="grid grid-cols-1 gap-gutter-md">
+        <legend class="mb-gutter-sm text-title-md">The ad</legend>
+        <div>
+          <label for="camp-headline" class="field-label">Headline</label>
+          <input id="camp-headline" class="input" [formField]="campaignForm.headline" [attr.aria-invalid]="!!error(campaignForm.headline)" [attr.aria-describedby]="error(campaignForm.headline) ? 'camp-headline-error' : null" />
+          @if (error(campaignForm.headline); as e) {
+            <p id="camp-headline-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="camp-body" class="field-label">Text <span class="font-normal text-on-surface-variant">(optional, {{ model().body.length }}/160)</span></label>
+          <textarea id="camp-body" class="input" rows="2" [formField]="campaignForm.body" [attr.aria-invalid]="!!error(campaignForm.body)" [attr.aria-describedby]="error(campaignForm.body) ? 'camp-body-error' : null"></textarea>
+          @if (error(campaignForm.body); as e) {
+            <p id="camp-body-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-[1fr_2fr]">
+          <div>
+            <label for="camp-cta" class="field-label">Button text</label>
+            <input id="camp-cta" class="input" [formField]="campaignForm.cta" [attr.aria-invalid]="!!error(campaignForm.cta)" [attr.aria-describedby]="error(campaignForm.cta) ? 'camp-cta-error' : null" />
+            @if (error(campaignForm.cta); as e) {
+              <p id="camp-cta-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="camp-url" class="field-label">Link</label>
+            <input id="camp-url" type="url" class="input" placeholder="https://" [formField]="campaignForm.url" [attr.aria-invalid]="!!error(campaignForm.url)" [attr.aria-describedby]="error(campaignForm.url) ? 'camp-url-error' : 'camp-url-hint'" />
+            <p id="camp-url-hint" class="field-hint">Add the advertiser’s tracking parameters (utm_…) here if they want them.</p>
+            @if (error(campaignForm.url); as e) {
+              <p id="camp-url-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+        </div>
+        <app-image-field id="camp-img" [image]="image()" [withCaption]="false" emptyLabel="Choose an ad image (optional)" (imageChange)="image.set($event ?? null)" />
+      </fieldset>
+
+      <div class="flex flex-wrap gap-gutter-sm">
+        <button type="submit" class="btn-primary" [disabled]="campaignForm().submitting()">
+          <app-icon [name]="campaignForm().submitting() ? 'loader' : 'save'" class="size-4" [class.animate-spin]="campaignForm().submitting()" />
+          {{ campaign() ? 'Save campaign' : 'Create campaign' }}
+        </button>
+        <button type="button" class="btn-outline" (click)="cancelled.emit()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <aside class="flex flex-col gap-gutter-sm xl:sticky xl:top-32 xl:self-start" aria-labelledby="camp-preview-title">
+      <h3 id="camp-preview-title" class="text-title-md">Preview</h3>
+      <div>
+        <label for="camp-preview" class="sr-only">Preview placement</label>
+        <select id="camp-preview" class="input" (change)="setPreview($event)">
+          @for (f of formats; track f) {
+            <option [value]="f" [selected]="f === previewFormat()">{{ placementInfo[f].label }}</option>
+          }
+        </select>
+      </div>
+      <div class="flex justify-center overflow-x-auto rounded-md bg-surface p-gutter-sm" inert>
+        <div class="flex max-w-full flex-col items-center gap-gutter-xs" [class.w-full]="previewFormat() === 'in-article' || previewFormat() === 'in-feed'">
+          <span class="label-caps text-on-surface-variant">Advertisement</span>
+          <app-ad-creative [creative]="creative()" [advertiser]="advertiserName()" [format]="previewFormat()" />
+        </div>
+      </div>
+      @if (!placements().includes(previewFormat())) {
+        <p class="text-body-sm text-on-surface-variant">Not booked in this placement.</p>
+      }
+    </aside>
+  </form>
+</section>

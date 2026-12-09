@@ -1,0 +1,239 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-gutter-lg">
+  <div>
+    <h1 class="font-headline text-headline-lg">Settings</h1>
+    @if (loaded()?.updatedAt; as at) {
+      <p class="text-body-md text-on-surface-variant">Last saved {{ at | date: 'medium' }}</p>
+    }
+  </div>
+
+  @if (loadError(); as e) {
+    <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+  } @else if (!loaded()) {
+    <p class="text-on-surface-variant" role="status">Loading settings…</p>
+  } @else {
+    @let m = model();
+    <form #formEl [formRoot]="settingsForm" (submit)="focusFirstError()" class="flex flex-col gap-gutter-lg" novalidate>
+      @if (serverError(); as e) {
+        <p id="settings-error" tabindex="-1" class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+      }
+
+      <!-- Identity -->
+      <section class="admin-panel flex flex-col gap-gutter-md p-gutter-md" aria-labelledby="set-site">
+        <h2 id="set-site" class="text-title-lg">Site</h2>
+        <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+          <div>
+            <label for="set-name" class="field-label">Site name</label>
+            <input id="set-name" class="input" [formField]="settingsForm.name" [attr.aria-invalid]="!!error(settingsForm.name)" [attr.aria-describedby]="error(settingsForm.name) ? 'set-name-error' : null" />
+            @if (error(settingsForm.name); as e) {
+              <p id="set-name-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="set-newsletter" class="field-label">Newsletter name</label>
+            <input id="set-newsletter" class="input" [formField]="settingsForm.newsletterName" [attr.aria-invalid]="!!error(settingsForm.newsletterName)" [attr.aria-describedby]="error(settingsForm.newsletterName) ? 'set-newsletter-error' : null" />
+            @if (error(settingsForm.newsletterName); as e) {
+              <p id="set-newsletter-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div class="sm:col-span-2">
+            <label for="set-tagline" class="field-label">Tagline</label>
+            <input id="set-tagline" class="input" [formField]="settingsForm.tagline" [attr.aria-invalid]="!!error(settingsForm.tagline)" [attr.aria-describedby]="error(settingsForm.tagline) ? 'set-tagline-error' : 'set-tagline-hint'" />
+            <p id="set-tagline-hint" class="field-hint">In the footer, and the home page title in search results.</p>
+            @if (error(settingsForm.tagline); as e) {
+              <p id="set-tagline-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div class="sm:col-span-2">
+            <label for="set-description" class="field-label">Description</label>
+            <textarea id="set-description" class="input" rows="2" [formField]="settingsForm.description" [attr.aria-invalid]="!!error(settingsForm.description)" [attr.aria-describedby]="error(settingsForm.description) ? 'set-description-error' : 'set-description-hint'"></textarea>
+            <p id="set-description-hint" class="field-hint">The meta description of the home page and of pages without their own ({{ m.description.length }}/160 shown by Google).</p>
+            @if (error(settingsForm.description); as e) {
+              <p id="set-description-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+          <div class="flex flex-col gap-2" role="group" aria-labelledby="set-logo-label">
+            <p id="set-logo-label" class="field-label">Logo</p>
+            <img [src]="m.logo" alt="Current logo" class="size-16 rounded-md border border-outline-variant bg-white object-contain p-1" />
+            <p class="field-hint">Used in search results (Organization data). Square, at least 112 × 112.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-outline btn-sm" (click)="choose('logo')"><app-icon name="images" class="size-4" />Choose from library</button>
+              @if (m.logo !== defaults.logo) {
+                <button type="button" class="btn-outline btn-sm" (click)="reset('logo')">Use the built-in logo</button>
+              }
+            </div>
+          </div>
+          <div class="flex flex-col gap-2" role="group" aria-labelledby="set-share-label">
+            <p id="set-share-label" class="field-label">Default share image</p>
+            <img [src]="m.defaultShareImage" alt="Current default share image" class="aspect-[1200/630] w-full max-w-60 rounded-md border border-outline-variant object-cover" />
+            <p class="field-hint">Shown when a page without its own image is shared. 1200 × 630.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-outline btn-sm" (click)="choose('defaultShareImage')"><app-icon name="images" class="size-4" />Choose from library</button>
+              @if (m.defaultShareImage !== defaults.defaultShareImage) {
+                <button type="button" class="btn-outline btn-sm" (click)="reset('defaultShareImage')">Use the built-in image</button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Social profiles -->
+      <section class="admin-panel flex flex-col gap-gutter-md p-gutter-md" aria-labelledby="set-social">
+        <div>
+          <h2 id="set-social" class="text-title-lg">Social profiles</h2>
+          <p class="text-body-md text-on-surface-variant">Linked from the header and footer, and listed for search engines.</p>
+        </div>
+        <ul class="flex flex-col gap-gutter-sm">
+          @for (s of social(); track $index; let i = $index) {
+            <li class="flex flex-col gap-2 sm:flex-row sm:items-start">
+              <div class="sm:w-44">
+                <label [for]="'social-net-' + i" class="sr-only">Network {{ i + 1 }}</label>
+                <select [id]="'social-net-' + i" class="input" (change)="setNetwork(i, $event)">
+                  @for (n of networks; track n.id) {
+                    <option [value]="n.id" [selected]="n.id === s.network">{{ n.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="flex-1">
+                <label [for]="'social-url-' + i" class="sr-only">Profile link {{ i + 1 }}</label>
+                <input
+                  [id]="'social-url-' + i"
+                  type="url"
+                  class="input"
+                  placeholder="https://"
+                  [value]="s.url"
+                  (input)="setSocial(i, { url: value($event) })"
+                  [attr.aria-invalid]="s.url && !validLink(s.url) ? true : null"
+                  [attr.aria-describedby]="s.url && !validLink(s.url) ? 'social-url-' + i + '-error' : null"
+                />
+                @if (s.url && !validLink(s.url)) {
+                  <p [id]="'social-url-' + i + '-error'" class="field-error">Use the full https:// link to your profile.</p>
+                }
+              </div>
+              <button type="button" class="icon-btn self-end sm:self-auto" (click)="removeSocial(i)" [attr.aria-label]="'Remove profile link ' + (i + 1)">
+                <app-icon name="trash" class="size-4" />
+              </button>
+            </li>
+          }
+        </ul>
+        <button id="social-add" type="button" class="btn-outline btn-sm self-start" (click)="addSocial()"><app-icon name="plus" class="size-4" />Add a profile</button>
+      </section>
+
+      <!-- AdSense -->
+      <section class="admin-panel flex flex-col gap-gutter-md p-gutter-md" aria-labelledby="set-adsense">
+        <div>
+          <h2 id="set-adsense" class="text-title-lg">Google AdSense</h2>
+          <p class="text-body-md text-on-surface-variant">
+            Fills ad slots that no direct campaign has booked. Leave a placement’s unit id empty to keep AdSense out of it (it then shows your
+            “Advertise with us” ad).
+          </p>
+        </div>
+        <div>
+          <label for="set-adsense-client" class="field-label">Publisher id</label>
+          <input id="set-adsense-client" class="input font-mono" placeholder="ca-pub-1234567890123456" [formField]="settingsForm.adsenseClient" [attr.aria-invalid]="!!error(settingsForm.adsenseClient)" [attr.aria-describedby]="error(settingsForm.adsenseClient) ? 'set-adsense-client-error' : 'set-adsense-client-hint'" />
+          <p id="set-adsense-client-hint" class="field-hint">AdSense → Account → Account information. Also adds the AdSense line to ads.txt.</p>
+          @if (error(settingsForm.adsenseClient); as e) {
+            <p id="set-adsense-client-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <fieldset class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2" [disabled]="!m.adsenseClient">
+          <legend class="field-label mb-2">Ad unit id per placement <span class="font-normal text-on-surface-variant">(AdSense → Ads → By ad unit; display ads)</span></legend>
+          @for (f of formats; track f) {
+            <div>
+              <label [for]="'set-slot-' + f" class="text-body-md">{{ placements[f].label }} <span class="text-on-surface-variant">· {{ placements[f].size }}</span></label>
+              <input [id]="'set-slot-' + f" class="input mt-1 font-mono" inputmode="numeric" [formField]="settingsForm.slots[f]" [attr.aria-invalid]="!!error(settingsForm.slots[f])" [attr.aria-describedby]="error(settingsForm.slots[f]) ? 'set-slot-' + f + '-error' : null" />
+              @if (error(settingsForm.slots[f]); as e) {
+                <p [id]="'set-slot-' + f + '-error'" class="field-error">{{ e }}</p>
+              }
+            </div>
+          }
+        </fieldset>
+        <p class="flex items-start gap-2 rounded-md bg-surface-container p-gutter-sm text-body-sm text-on-surface-variant">
+          <app-icon name="info" class="mt-0.5 size-4 shrink-0" />
+          <span>
+            AdSense loads only after a reader answers the cookie banner, with personalised ads only if they allowed advertising cookies (consent mode v2 signals
+            are sent). For readers in the EEA, the UK and Switzerland, Google requires a Google-certified consent tool for personalised ads; without one they see
+            limited ads.
+          </span>
+        </p>
+        <div>
+          <label for="set-adstxt" class="field-label">Extra ads.txt lines</label>
+          <textarea id="set-adstxt" class="input font-mono text-mono-sm" rows="3" [formField]="settingsForm.adsTxt" aria-describedby="set-adstxt-hint"></textarea>
+          <p id="set-adstxt-hint" class="field-hint">For other ad networks, one per line. Served at <a class="link-inline" href="/ads.txt" target="_blank" rel="noopener">/ads.txt</a> after saving.</p>
+        </div>
+      </section>
+
+      <!-- Facebook -->
+      <section class="admin-panel flex flex-col gap-gutter-md p-gutter-md" aria-labelledby="set-facebook">
+        <div>
+          <h2 id="set-facebook" class="flex items-center gap-2 text-title-lg"><app-icon name="facebook" class="size-5" />Facebook Page and Instagram</h2>
+          <p class="text-body-md text-on-surface-variant">
+            Lets the share queue post to your Page, and to the Instagram professional account linked to it, by itself at the scheduled time.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+          <div>
+            <label for="set-fb-page" class="field-label">Page id</label>
+            <input id="set-fb-page" class="input font-mono" inputmode="numeric" [formField]="settingsForm.facebookPageId" [attr.aria-invalid]="!!error(settingsForm.facebookPageId)" [attr.aria-describedby]="error(settingsForm.facebookPageId) ? 'set-fb-page-error' : null" />
+            @if (error(settingsForm.facebookPageId); as e) {
+              <p id="set-fb-page-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="settings-fb-token" class="field-label">Page access token</label>
+            <input
+              id="settings-fb-token"
+              type="password"
+              autocomplete="off"
+              class="input font-mono"
+              [placeholder]="loaded()!.facebookConnected ? 'Saved (type a new one to replace it)' : ''"
+              [formField]="settingsForm.facebookToken"
+              [attr.aria-invalid]="!!error(settingsForm.facebookToken)"
+              [attr.aria-describedby]="error(settingsForm.facebookToken) ? 'set-fb-token-error' : 'set-fb-token-hint'"
+            />
+            @if (error(settingsForm.facebookToken); as e) {
+              <p id="set-fb-token-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+        </div>
+        <p id="set-fb-token-hint" class="field-hint">
+          Create it in Meta for Developers (Graph API Explorer → your app → Page token with <code>pages_manage_posts</code> and
+          <code>pages_read_engagement</code>, plus <code>instagram_basic</code> and <code>instagram_content_publish</code> for Instagram), then exchange it
+          for a long-lived token. It’s stored on the server and never shown again.
+          Instagram needs a Business or Creator account linked to this Page (Instagram app → Settings → Account type and tools).
+        </p>
+        <div class="flex flex-wrap items-center gap-gutter-sm text-body-md">
+          @if (loaded()!.facebookConnected) {
+            <span class="flex items-center gap-1"><app-icon name="circle-check" class="size-4 text-primary" />Token saved</span>
+            <button type="button" class="btn-outline btn-sm" (click)="disconnectFacebook()">Remove token</button>
+          } @else {
+            <span class="text-on-surface-variant">No token saved: Facebook and Instagram items in the queue are shared by hand.</span>
+          }
+        </div>
+        @if (loaded()!.facebookConnected) {
+          <p class="flex items-center gap-1 text-body-md" role="status">
+            <app-icon name="instagram" class="size-4" />
+            @if (connection(); as c) {
+              @if (c.instagramConnected) {
+                Instagram connected{{ c.instagramUsername ? ': @' + c.instagramUsername : '' }}
+              } @else {
+                <span class="text-on-surface-variant">Instagram isn’t connected: {{ c.instagramProblem }}</span>
+              }
+            } @else {
+              <span class="text-on-surface-variant">Checking Instagram…</span>
+            }
+          </p>
+        }
+      </section>
+
+      <div class="sticky bottom-0 -mx-gutter-sm flex justify-end border-t border-outline-variant bg-surface/95 px-gutter-sm py-gutter-sm backdrop-blur">
+        <button type="submit" class="btn-primary" [disabled]="settingsForm().submitting()">
+          <app-icon [name]="settingsForm().submitting() ? 'loader' : 'save'" class="size-4" [class.animate-spin]="settingsForm().submitting()" />
+          {{ settingsForm().submitting() ? 'Saving…' : 'Save settings' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

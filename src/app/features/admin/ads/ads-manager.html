@@ -1,0 +1,373 @@
+<div class="flex flex-col gap-gutter-lg">
+  <div>
+    <h1 class="font-headline text-headline-lg">Ads</h1>
+    <p class="text-body-md text-on-surface-variant">Direct campaigns you sell come first; AdSense fills what’s left; anything else shows your “Advertise with us” ad.</p>
+  </div>
+
+  <app-admin-tabs [tabs]="tabs()" label="Ads" prefix="ads" [(selected)]="tab" />
+
+  <!-- Placements -->
+  <div role="tabpanel" id="ads-panel-placements" aria-labelledby="ads-tab-placements" [hidden]="tab() !== 'placements'" class="flex flex-col gap-gutter-md">
+    <ul class="grid grid-cols-1 gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
+      @for (p of placementMap(); track p.format) {
+        <li class="admin-panel flex flex-col gap-gutter-sm p-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <!-- Where it sits on the page -->
+            <svg viewBox="0 0 48 36" class="h-9 w-12 shrink-0 text-on-surface-variant" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="47" height="35" rx="3" fill="none" stroke="currentColor" opacity="0.5" />
+              <rect x="4" y="9" width="27" height="2" rx="1" fill="currentColor" opacity="0.3" />
+              <rect x="4" y="14" width="27" height="2" rx="1" fill="currentColor" opacity="0.3" />
+              <rect x="4" y="26" width="27" height="2" rx="1" fill="currentColor" opacity="0.3" />
+              <rect x="34" y="5" width="10" height="26" rx="1" fill="currentColor" opacity="0.15" />
+              @switch (p.format) {
+                @case ('leaderboard') { <rect x="4" y="3" width="40" height="4" rx="1" class="fill-primary" /> }
+                @case ('rectangle') { <rect x="34" y="5" width="10" height="8" rx="1" class="fill-primary" /> }
+                @case ('halfpage') { <rect x="34" y="15" width="10" height="16" rx="1" class="fill-primary" /> }
+                @case ('in-article') { <rect x="4" y="18.5" width="27" height="5" rx="1" class="fill-primary" /> }
+                @case ('in-feed') { <rect x="4" y="18.5" width="27" height="5" rx="1" class="fill-primary" /> }
+              }
+            </svg>
+            <div>
+              <h2 class="text-title-md">{{ p.label }}</h2>
+              <p class="text-body-sm text-on-surface-variant">{{ p.size }}</p>
+            </div>
+          </div>
+          <p class="text-body-md text-on-surface-variant">{{ p.where }}</p>
+          <p class="mt-auto flex items-start gap-2 border-t border-outline-variant pt-gutter-sm text-body-md">
+            @if (p.campaigns.length) {
+              <app-icon name="circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                {{ p.campaigns.length === 1 ? '1 campaign running' : p.campaigns.length + ' campaigns running' }}:
+                {{ p.campaigns[0]!.name }}@if (p.campaigns.length > 1) {, …}
+                @if (p.adsense) {
+                  <span class="block text-body-sm text-on-surface-variant">AdSense fills it on pages the campaigns don’t target.</span>
+                }
+              </span>
+            } @else if (p.adsense) {
+              <app-icon name="globe" class="mt-0.5 size-4 shrink-0" /><span>AdSense (no direct campaign booked)</span>
+            } @else {
+              <app-icon name="megaphone" class="mt-0.5 size-4 shrink-0" /><span>Your “Advertise with us” ad</span>
+            }
+          </p>
+        </li>
+      }
+    </ul>
+    @if (settings.value(); as s) {
+      <p class="text-body-md text-on-surface-variant">
+        AdSense is {{ s.settings.adsense.client ? 'set up (' + s.settings.adsense.client + ')' : 'not set up' }}.
+        <a class="link-inline" routerLink="/admin/settings">Change it in Settings</a>.
+        Posts can turn off all ads, or limit in-article ads, in their Ads tab.
+      </p>
+    }
+  </div>
+
+  <!-- Campaigns -->
+  <div role="tabpanel" id="ads-panel-campaigns" aria-labelledby="ads-tab-campaigns" [hidden]="tab() !== 'campaigns'" class="flex flex-col gap-gutter-md">
+    @if (editingCampaign() !== undefined) {
+      <app-campaign-form
+        [campaign]="editingCampaign() ?? null"
+        [advertisers]="advertisers.value() ?? []"
+        [categories]="categories.value() ?? []"
+        (saved)="campaignSaved($event)"
+        (cancelled)="campaignCancelled()"
+      />
+    } @else {
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Show">
+          <button type="button" class="btn-sm" [class]="campaignFilter() === 'all' ? 'btn-primary' : 'btn-outline'" [attr.aria-pressed]="campaignFilter() === 'all'" (click)="campaignFilter.set('all')">All</button>
+          @for (s of states; track s) {
+            <button type="button" class="btn-sm" [class]="campaignFilter() === s ? 'btn-primary' : 'btn-outline'" [attr.aria-pressed]="campaignFilter() === s" (click)="campaignFilter.set(s)">{{ stateLabels[s] }}</button>
+          }
+        </div>
+        <button id="new-campaign" type="button" class="btn-primary btn-sm" (click)="newCampaign()"><app-icon name="plus" class="size-4" />New campaign</button>
+      </div>
+
+      @if (campaigns.value(); as all) {
+        @if (!shownCampaigns().length) {
+          <p class="admin-panel p-gutter-md text-on-surface-variant">{{ all.length ? 'No campaigns in this state.' : 'No campaigns yet. Add an advertiser, then book their first campaign.' }}</p>
+        } @else {
+          <div class="admin-panel overflow-x-auto">
+            <table class="w-full text-left text-body-md">
+              <caption class="sr-only">Campaigns; views and clicks are for the last 30 days</caption>
+              <thead class="border-b border-outline-variant text-label-md text-on-surface-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2 font-medium">Campaign</th>
+                  <th scope="col" class="px-gutter-md py-2 font-medium">Dates</th>
+                  <th scope="col" class="px-gutter-md py-2 font-medium">Placements</th>
+                  <th scope="col" class="px-gutter-md py-2 text-right font-medium">Views <span class="sr-only">(30 days)</span></th>
+                  <th scope="col" class="px-gutter-md py-2 text-right font-medium">Clicks</th>
+                  <th scope="col" class="px-gutter-md py-2 text-right font-medium">CTR</th>
+                  <th scope="col" class="px-gutter-md py-2"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                @for (c of shownCampaigns(); track c.id) {
+                  <tr>
+                    <td class="px-gutter-md py-2">
+                      <span class="font-medium">{{ c.name }}</span>
+                      <span class="block text-body-sm text-on-surface-variant">{{ c.advertiser }}</span>
+                      <span
+                        class="mt-1 inline-flex rounded-full px-2 text-label-md"
+                        [class]="c.state === 'running' ? 'bg-primary-container text-on-primary-container' : 'bg-surface-container-high text-on-surface-variant'"
+                      >{{ stateLabels[c.state] }}</span>
+                    </td>
+                    <td class="px-gutter-md py-2 whitespace-nowrap">
+                      {{ c.startsOn | date: 'mediumDate' }} –<br />{{ c.endsOn ? (c.endsOn | date: 'mediumDate') : 'no end date' }}
+                    </td>
+                    <td class="px-gutter-md py-2">
+                      {{ c.placements.length === formats.length ? 'All' : c.placements.map(placementLabel).join(', ') }}
+                      @if (c.categories.length) {
+                        <span class="block text-body-sm text-on-surface-variant">Only: {{ c.categories.join(', ') }}</span>
+                      }
+                    </td>
+                    <td class="px-gutter-md py-2 text-right">{{ c.impressions | number }}</td>
+                    <td class="px-gutter-md py-2 text-right">{{ c.clicks | number }}</td>
+                    <td class="px-gutter-md py-2 text-right">{{ ctr(c.impressions, c.clicks) === null ? '—' : (ctr(c.impressions, c.clicks) | percent: '1.1-2') }}</td>
+                    <td class="px-gutter-md py-2">
+                      <div class="flex justify-end gap-1">
+                        @if (c.state !== 'ended') {
+                          <button type="button" class="icon-btn" (click)="togglePause(c)" [attr.aria-label]="(c.status === 'active' ? 'Pause “' : 'Resume “') + c.name + '”'">
+                            <app-icon [name]="c.status === 'active' ? 'ban' : 'play'" class="size-4" />
+                          </button>
+                        }
+                        <button [id]="'edit-camp-' + c.id" type="button" class="icon-btn" (click)="editingCampaign.set(c)" [attr.aria-label]="'Edit “' + c.name + '”'"><app-icon name="pencil" class="size-4" /></button>
+                        <button type="button" class="icon-btn" (click)="deleteCampaign(c)" [attr.aria-label]="'Delete “' + c.name + '”'"><app-icon name="trash" class="size-4" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if (campaigns.error()) {
+        <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">Campaigns couldn’t be loaded.</p>
+      } @else {
+        <p class="text-on-surface-variant" role="status">Loading campaigns…</p>
+      }
+    }
+  </div>
+
+  <!-- Advertisers -->
+  <div role="tabpanel" id="ads-panel-advertisers" aria-labelledby="ads-tab-advertisers" [hidden]="tab() !== 'advertisers'" class="flex flex-col gap-gutter-md">
+    <div class="flex justify-end">
+      <button id="new-advertiser" type="button" class="btn-primary btn-sm" (click)="openAdvertiser()"><app-icon name="plus" class="size-4" />Add advertiser</button>
+    </div>
+
+    @if (editingAdvertiser() !== null) {
+      <section class="admin-panel p-gutter-md" aria-labelledby="adv-form-title">
+        <h2 id="adv-form-title" class="mb-gutter-md text-title-lg">{{ editingAdvertiser() ? 'Edit advertiser' : 'New advertiser' }}</h2>
+        @if (advError(); as e) {
+          <p id="adv-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+        }
+        <form #advFormEl [formRoot]="advForm" (submit)="focusFirstAdvError()" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2" novalidate>
+          <div>
+            <label for="adv-name" class="field-label">Company</label>
+            <input id="adv-name" class="input" [formField]="advForm.name" [attr.aria-invalid]="!!error(advForm.name)" [attr.aria-describedby]="error(advForm.name) ? 'adv-name-error' : null" />
+            @if (error(advForm.name); as e) {
+              <p id="adv-name-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="adv-website" class="field-label">Website <span class="font-normal text-on-surface-variant">(optional)</span></label>
+            <input id="adv-website" type="url" class="input" placeholder="https://" [formField]="advForm.website" [attr.aria-invalid]="!!error(advForm.website)" [attr.aria-describedby]="error(advForm.website) ? 'adv-website-error' : null" />
+            @if (error(advForm.website); as e) {
+              <p id="adv-website-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="adv-contact" class="field-label">Contact name <span class="font-normal text-on-surface-variant">(optional)</span></label>
+            <input id="adv-contact" class="input" autocomplete="off" [formField]="advForm.contactName" />
+          </div>
+          <div>
+            <label for="adv-email" class="field-label">Contact email <span class="font-normal text-on-surface-variant">(optional)</span></label>
+            <input id="adv-email" type="email" class="input" autocomplete="off" [formField]="advForm.contactEmail" [attr.aria-invalid]="!!error(advForm.contactEmail)" [attr.aria-describedby]="error(advForm.contactEmail) ? 'adv-email-error' : null" />
+            @if (error(advForm.contactEmail); as e) {
+              <p id="adv-email-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div class="sm:col-span-2">
+            <label for="adv-notes" class="field-label">Notes <span class="font-normal text-on-surface-variant">(rates, invoices, anything; only staff see this)</span></label>
+            <textarea id="adv-notes" class="input" rows="3" [formField]="advForm.notes" [attr.aria-invalid]="!!error(advForm.notes)" [attr.aria-describedby]="error(advForm.notes) ? 'adv-notes-error' : null"></textarea>
+            @if (error(advForm.notes); as e) {
+              <p id="adv-notes-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div class="flex gap-gutter-sm sm:col-span-2">
+            <button type="submit" class="btn-primary btn-sm" [disabled]="advForm().submitting()">{{ editingAdvertiser() ? 'Save advertiser' : 'Add advertiser' }}</button>
+            <button type="button" class="btn-outline btn-sm" (click)="cancelAdvertiser()">Cancel</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (advertisers.value(); as list) {
+      @if (!list.length) {
+        <p class="admin-panel p-gutter-md text-on-surface-variant">No advertisers yet. Add the companies you sell ads to; their campaigns and reports live under them.</p>
+      } @else {
+        <ul class="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
+          @for (a of list; track a.id) {
+            <li class="admin-panel flex flex-col gap-gutter-sm p-gutter-md">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="text-title-md">{{ a.name }}</h2>
+                  @if (a.website) {
+                    <a class="link-inline text-body-sm break-all" [href]="a.website" target="_blank" rel="noopener">{{ a.website }}</a>
+                  }
+                </div>
+                <div class="flex shrink-0 gap-1">
+                  <button [id]="'edit-adv-' + a.id" type="button" class="icon-btn" (click)="openAdvertiser(a)" [attr.aria-label]="'Edit ' + a.name"><app-icon name="pencil" class="size-4" /></button>
+                  <button type="button" class="icon-btn" (click)="deleteAdvertiser(a)" [attr.aria-label]="'Delete ' + a.name"><app-icon name="trash" class="size-4" /></button>
+                </div>
+              </div>
+              @if (a.contactName || a.contactEmail) {
+                <p class="text-body-md">
+                  {{ a.contactName }}
+                  @if (a.contactEmail) {
+                    <a class="link-inline" [href]="'mailto:' + a.contactEmail">{{ a.contactEmail }}</a>
+                  }
+                </p>
+              }
+              @if (a.notes) {
+                <p class="line-clamp-3 text-body-sm text-on-surface-variant whitespace-pre-line">{{ a.notes }}</p>
+              }
+              <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-gutter-sm">
+                <span class="text-body-md text-on-surface-variant">{{ a.running }} running · {{ a.campaigns }} {{ a.campaigns === 1 ? 'campaign' : 'campaigns' }} in all</span>
+                <button type="button" class="btn-outline btn-sm" (click)="showReport(a)"><app-icon name="chart-column" class="size-4" />Report</button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    } @else if (advertisers.error()) {
+      <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">Advertisers couldn’t be loaded.</p>
+    } @else {
+      <p class="text-on-surface-variant" role="status">Loading advertisers…</p>
+    }
+  </div>
+
+  <!-- Report -->
+  <div role="tabpanel" id="ads-panel-report" aria-labelledby="ads-tab-report" [hidden]="tab() !== 'report'" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-end gap-gutter-md">
+      <div>
+        <label for="report-advertiser" class="field-label">Advertiser</label>
+        <select id="report-advertiser" class="input" (change)="setReportAdvertiser($event)">
+          <option value="" [selected]="!reportAdvertiser()">All advertisers</option>
+          @for (a of advertisers.value() ?? []; track a.id) {
+            <option [value]="a.id" [selected]="a.id === reportAdvertiser()">{{ a.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="report-days" class="field-label">Period</label>
+        <select id="report-days" class="input" (change)="setReportDays($event)">
+          @for (d of [7, 30, 90]; track d) {
+            <option [value]="d" [selected]="d === reportDays()">Last {{ d }} days</option>
+          }
+        </select>
+      </div>
+      <button type="button" class="btn-outline btn-sm" [disabled]="!report.value()" (click)="downloadCsv()"><app-icon name="download" class="size-4" />Download CSV</button>
+    </div>
+
+    @if (report.value(); as r) {
+      <dl class="grid grid-cols-3 gap-gutter-md" aria-live="polite">
+        <div class="admin-panel p-gutter-md">
+          <dt class="text-body-md text-on-surface-variant">Views</dt>
+          <dd class="font-headline text-headline-md">{{ r.totals.impressions | number }}</dd>
+        </div>
+        <div class="admin-panel p-gutter-md">
+          <dt class="text-body-md text-on-surface-variant">Clicks</dt>
+          <dd class="font-headline text-headline-md">{{ r.totals.clicks | number }}</dd>
+        </div>
+        <div class="admin-panel p-gutter-md">
+          <dt class="text-body-md text-on-surface-variant">Click rate</dt>
+          <dd class="font-headline text-headline-md">{{ r.totals.impressions ? (r.totals.clicks / r.totals.impressions | percent: '1.1-2') : '—' }}</dd>
+        </div>
+      </dl>
+
+      <section class="admin-panel flex flex-col gap-gutter-sm p-gutter-md" aria-labelledby="report-chart-title">
+        <h2 id="report-chart-title" class="text-title-md">Views per day · {{ reportName() }}</h2>
+        <figure class="flex flex-col gap-2">
+          <svg [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH" class="h-40 w-full text-primary" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" [attr.y1]="chartH - 0.5" [attr.x2]="chartW" [attr.y2]="chartH - 0.5" class="stroke-outline-variant" />
+            @for (b of bars(); track b.day) {
+              <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="2" fill="currentColor" opacity="0.85">
+                <title>{{ b.day }}: {{ b.impressions }} views, {{ b.clicks }} clicks</title>
+              </rect>
+            }
+          </svg>
+          <div class="flex justify-between text-body-sm text-on-surface-variant" aria-hidden="true">
+            @for (l of chartLabels(); track l) {
+              <span>{{ l | date: 'MMM d' }}</span>
+            }
+          </div>
+          <figcaption class="sr-only">{{ chartSummary() }}</figcaption>
+        </figure>
+        <details class="text-body-md">
+          <summary class="cursor-pointer text-primary">Show the numbers by day</summary>
+          <div class="mt-2 max-h-72 overflow-auto">
+            <table class="w-full text-left">
+              <caption class="sr-only">Views and clicks per day</caption>
+              <thead class="text-label-md text-on-surface-variant">
+                <tr><th scope="col" class="py-1 font-medium">Day</th><th scope="col" class="py-1 text-right font-medium">Views</th><th scope="col" class="py-1 text-right font-medium">Clicks</th></tr>
+              </thead>
+              <tbody>
+                @for (d of r.byDay; track d.day) {
+                  <tr class="border-t border-outline-variant"><td class="py-1">{{ d.day | date: 'mediumDate' }}</td><td class="py-1 text-right">{{ d.impressions | number }}</td><td class="py-1 text-right">{{ d.clicks | number }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <div class="grid grid-cols-1 gap-gutter-md lg:grid-cols-2">
+        <section class="admin-panel overflow-x-auto p-gutter-md" aria-labelledby="report-camp-title">
+          <h2 id="report-camp-title" class="mb-gutter-sm text-title-md">By campaign</h2>
+          @if (!r.byCampaign.length) {
+            <p class="text-on-surface-variant">No campaigns.</p>
+          } @else {
+            <table class="w-full text-left text-body-md">
+              <thead class="text-label-md text-on-surface-variant">
+                <tr><th scope="col" class="py-1 font-medium">Campaign</th><th scope="col" class="py-1 text-right font-medium">Views</th><th scope="col" class="py-1 text-right font-medium">Clicks</th><th scope="col" class="py-1 text-right font-medium">CTR</th></tr>
+              </thead>
+              <tbody>
+                @for (c of r.byCampaign; track c.id) {
+                  <tr class="border-t border-outline-variant">
+                    <td class="py-1">{{ c.name }}<span class="block text-body-sm text-on-surface-variant">{{ c.advertiser }}</span></td>
+                    <td class="py-1 text-right">{{ c.impressions | number }}</td>
+                    <td class="py-1 text-right">{{ c.clicks | number }}</td>
+                    <td class="py-1 text-right">{{ c.impressions ? (c.clicks / c.impressions | percent: '1.1-2') : '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+        <section class="admin-panel overflow-x-auto p-gutter-md" aria-labelledby="report-place-title">
+          <h2 id="report-place-title" class="mb-gutter-sm text-title-md">By placement</h2>
+          <table class="w-full text-left text-body-md">
+            <thead class="text-label-md text-on-surface-variant">
+              <tr><th scope="col" class="py-1 font-medium">Placement</th><th scope="col" class="py-1 text-right font-medium">Views</th><th scope="col" class="py-1 text-right font-medium">Clicks</th><th scope="col" class="py-1 text-right font-medium">CTR</th></tr>
+            </thead>
+            <tbody>
+              @for (p of r.byPlacement; track p.placement) {
+                <tr class="border-t border-outline-variant">
+                  <td class="py-1">{{ placementLabel(p.placement) }}</td>
+                  <td class="py-1 text-right">{{ p.impressions | number }}</td>
+                  <td class="py-1 text-right">{{ p.clicks | number }}</td>
+                  <td class="py-1 text-right">{{ p.impressions ? (p.clicks / p.impressions | percent: '1.1-2') : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      </div>
+      <p class="text-body-sm text-on-surface-variant">A view counts when half the ad has been on screen; ad blockers and readers who never scroll to an ad aren’t counted.</p>
+    } @else if (report.error()) {
+      <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">The report couldn’t be loaded.</p>
+    } @else {
+      <p class="text-on-surface-variant" role="status">Loading the report…</p>
+    }
+  </div>
+</div>

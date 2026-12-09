@@ -1,0 +1,559 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar) return;
+      const collapsed = sidebar.dataset.collapsed === 'true';
+      sidebar.dataset.collapsed = collapsed ? 'false' : 'true';
+      sidebar.classList.toggle('w-[240px]', collapsed);
+      sidebar.classList.toggle('w-[76px]', !collapsed);
+      labels.forEach((el) => el.classList.toggle('hidden', !collapsed));
+    }
+
+    function toggleNewPostMenu() {
+      const menu = document.getElementById('new-post-dropdown');
+      if (menu) menu.classList.toggle('hidden');
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar Navigation -->
+    <aside id="admin-sidebar" data-collapsed="false" aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between py-4 px-3 transition-all duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <!-- Brand + Collapse Toggle -->
+        <div class="flex items-center justify-between px-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+            <span class="sidebar-label font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap">Fix It &amp; Build</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <!-- Nav Items -->
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Dashboard</span>
+          </a>
+          <a href="#posts" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Posts</span>
+          </a>
+          <a href="#new-post" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="pen-line" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">New post</span>
+          </a>
+          <a href="#ai-import" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="file-json" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">AI Import</span>
+          </a>
+          <a href="#smart-compose" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Smart Compose</span>
+          </a>
+          <a href="#media" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="image" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Media library</span>
+          </a>
+          <a href="#taxonomies" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="tags" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Categories &amp; Tags</span>
+          </a>
+          <a href="#ads" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Ads</span>
+          </a>
+          <a href="#advertisers" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="briefcase" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Advertisers</span>
+          </a>
+          <a href="#seo" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="search-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">SEO</span>
+          </a>
+          <a href="#social" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Social</span>
+          </a>
+          <a href="#newsletter" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="mail" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Newsletter</span>
+          </a>
+          <a href="#users" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Users</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="px-2 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Samira Vance</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Managing Editor</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-6 py-3 flex items-center justify-between gap-4">
+        <!-- Global Search / Command Palette Hint -->
+        <button type="button" class="w-full max-w-md min-h-[40px] px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-outline">
+          <span class="flex items-center gap-2 font-body text-body-md">
+            <i data-lucide="search" class="w-4 h-4" stroke-width="1.5"></i>
+            <span>Search posts, media, campaigns…</span>
+          </span>
+          <kbd class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Ctrl+K</kbd>
+        </button>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- New Post Accent Button with Dropdown -->
+          <div class="relative">
+            <button type="button" onclick="toggleNewPostMenu()" class="min-h-[40px] px-4 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-2 hover:opacity-90">
+              <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i>
+              <span>New post</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div id="new-post-dropdown" class="hidden absolute right-0 mt-1.5 w-48 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-lg py-1 z-40">
+              <a href="#blank" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="file-plus" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+                <span>Blank post</span>
+              </a>
+              <a href="#ai-json" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="file-json" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+                <span>From AI JSON</span>
+              </a>
+              <a href="#smart" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <i data-lucide="sparkles" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+                <span>Smart Compose</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Notifications -->
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <i data-lucide="bell" class="w-4 h-4" stroke-width="1.5"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden" stroke-width="1.5"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block" stroke-width="1.5"></i>
+          </button>
+
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+        </div>
+      </header>
+
+      <!-- Dashboard Content -->
+      <main class="flex-1 p-6 flex flex-col gap-6 max-w-[1200px] w-full">
+
+        <!-- Title + Quick Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Editorial Overview</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Wednesday, Dec 09, 2026 · Live traffic, ad yield &amp; publishing queue</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="min-h-10 px-3.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg inline-flex items-center gap-1.5 hover:border-accent">
+              <i data-lucide="pen-line" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+              <span>New post</span>
+            </button>
+            <button type="button" class="min-h-10 px-3.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg inline-flex items-center gap-1.5 hover:border-accent">
+              <i data-lucide="file-json" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+              <span>Import AI content</span>
+            </button>
+            <button type="button" class="min-h-10 px-3.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg inline-flex items-center gap-1.5 hover:border-accent">
+              <i data-lucide="upload" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+              <span>Upload media</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards with Sparklines & % Change -->
+        <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Page views today</span>
+              <span class="inline-flex px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">+14.2%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">42,810</span>
+              <svg viewBox="0 0 80 24" class="w-20 h-6 text-success" fill="none" aria-hidden="true">
+                <polyline points="2,20 16,17 30,18 44,11 58,12 78,4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Unique visitors</span>
+              <span class="inline-flex px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">+9.8%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">28,490</span>
+              <svg viewBox="0 0 80 24" class="w-20 h-6 text-success" fill="none" aria-hidden="true">
+                <polyline points="2,19 16,15 30,16 44,12 58,9 78,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ad revenue (today)</span>
+              <span class="inline-flex px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">+18.4%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$1,284</span>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">AdSense $794 · Direct $490</p>
+              </div>
+              <svg viewBox="0 0 80 24" class="w-16 h-6 text-accent shrink-0" fill="none" aria-hidden="true">
+                <polyline points="2,21 18,16 34,14 50,9 64,10 78,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Newsletter subscribers</span>
+              <span class="inline-flex px-2 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">+3.1%</span>
+            </div>
+            <div class="flex items-end justify-between gap-2">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">48,320</span>
+              <svg viewBox="0 0 80 24" class="w-20 h-6 text-light-primary" fill="none" aria-hidden="true">
+                <polyline points="2,18 18,16 34,13 50,11 64,8 78,5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Traffic Chart (30 Days) + Top Posts Table -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- Traffic Line Chart (6 cols) -->
+          <div class="lg:col-span-6 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Traffic (Last 30 days)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">1,142,800 total page views</p>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">Nov 10 – Dec 09</span>
+            </div>
+
+            <svg viewBox="0 0 520 180" class="w-full h-44 text-accent" fill="none" aria-label="30-day traffic line chart">
+              <line x1="0" y1="30" x2="520" y2="30" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="80" x2="520" y2="80" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+              <line x1="0" y1="130" x2="520" y2="130" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+              <path d="M0,145 L45,132 L90,138 L135,110 L180,116 L225,92 L270,98 L315,74 L360,82 L405,54 L450,48 L520,24 L520,165 L0,165 Z" fill="currentColor" fill-opacity="0.10"></path>
+              <polyline points="0,145 45,132 90,138 135,110 180,116 225,92 270,98 315,74 360,82 405,54 450,48 520,24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+
+            <div class="flex justify-between font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span>Nov 10</span>
+              <span>Nov 20</span>
+              <span>Nov 30</span>
+              <span>Dec 09</span>
+            </div>
+          </div>
+
+          <!-- Top Posts Table (6 cols) -->
+          <div class="lg:col-span-6 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Top posts</h2>
+              <a href="#analytics" class="font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">Full report →</a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <th class="py-2 pr-3">Title</th>
+                    <th class="py-2 px-2 text-right">Views</th>
+                    <th class="py-2 px-2 text-right">Read</th>
+                    <th class="py-2 pl-2 text-right">Shares</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-sm">
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-light-on-surface dark:text-dark-on-surface">Rewire a vintage brass table lamp</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">18,420</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">8m 14s</td>
+                    <td class="py-2.5 pl-2 text-right font-mono tabular-nums">612</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-light-on-surface dark:text-dark-on-surface">Six cordless track saws tested</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">14,910</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">11m 02s</td>
+                    <td class="py-2.5 pl-2 text-right font-mono tabular-nums">488</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-light-on-surface dark:text-dark-on-surface">Quiet a noisy laptop fan in 20 min</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">11,205</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">5m 40s</td>
+                    <td class="py-2.5 pl-2 text-right font-mono tabular-nums">329</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-3 font-medium text-light-on-surface dark:text-dark-on-surface">Silence squeaky oak floors</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">9,840</td>
+                    <td class="py-2.5 px-2 text-right font-mono tabular-nums">7m 55s</td>
+                    <td class="py-2.5 pl-2 text-right font-mono tabular-nums">274</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Bottom 3-Column Operational Row: Publishing Queue, Active Ad Campaigns, SEO Health -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- Drafts & Scheduled Posts (4 cols) -->
+          <div class="lg:col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Publishing queue</h2>
+            <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <li class="py-2.5 first:pt-0 flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Rebuild a cast-iron drill press</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">Needs review</span>
+              </li>
+              <li class="py-2.5 flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">PEX-A vs copper manifold cost</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-cat-tech-bg text-cat-tech-text font-label text-label-sm uppercase">Scheduled</span>
+              </li>
+              <li class="py-2.5 flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Japanese pull-saw sharpening</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-cat-guides-bg text-cat-guides-text font-label text-label-sm uppercase">Draft</span>
+              </li>
+              <li class="py-2.5 last:pb-0 flex items-center justify-between gap-2">
+                <span class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">Hand-tuned white oak workbench</span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Published</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Active Ad Campaigns (4 cols) -->
+          <div class="lg:col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Active ad campaigns</h2>
+            <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <li class="py-2.5 first:pt-0 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Lee Valley Veritas</span>
+                  <span class="font-mono text-mono-sm text-light-primary">12d left</span>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">184k imp · 3,120 clicks · 1.70% CTR</p>
+              </li>
+              <li class="py-2.5 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Festool Eccentric Chuck</span>
+                  <span class="font-mono text-mono-sm text-light-primary">6d left</span>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">92k imp · 2,040 clicks · 2.21% CTR</p>
+              </li>
+              <li class="py-2.5 last:pb-0 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Wera Kraftform Hex</span>
+                  <span class="font-mono text-mono-sm text-light-primary">21d left</span>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">64k imp · 980 clicks · 1.53% CTR</p>
+              </li>
+            </ul>
+          </div>
+
+          <!-- SEO Health Card (4 cols) -->
+          <div class="lg:col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">SEO health</h2>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-mono text-mono-sm">3 issues</span>
+            </div>
+            <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <li class="py-2.5 first:pt-0 flex items-start gap-2.5">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-warning shrink-0 mt-0.5" stroke-width="1.5"></i>
+                <div>
+                  <p class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Brass kitchen faucet cartridge</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Missing meta description</p>
+                </div>
+              </li>
+              <li class="py-2.5 flex items-start gap-2.5">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-warning shrink-0 mt-0.5" stroke-width="1.5"></i>
+                <div>
+                  <p class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Router table dust port jig</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">2 images missing alt text</p>
+                </div>
+              </li>
+              <li class="py-2.5 last:pb-0 flex items-start gap-2.5">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-error shrink-0 mt-0.5" stroke-width="1.5"></i>
+                <div>
+                  <p class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Cordless impact driver shootout</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Title too long (74 chars)</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

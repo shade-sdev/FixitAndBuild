@@ -1,0 +1,221 @@
+<div class="flex flex-col gap-gutter-lg">
+  <div>
+    <h1 class="font-headline text-headline-lg">SEO center</h1>
+    <p class="text-body-md text-on-surface-variant">What search engines will trip over across the whole site, old addresses that should go somewhere new, and robots.txt.</p>
+  </div>
+
+  <app-admin-tabs [tabs]="tabs()" label="SEO center" prefix="seo" [(selected)]="tab" />
+
+  <!-- Issues -->
+  <div role="tabpanel" id="seo-panel-issues" aria-labelledby="seo-tab-issues" [hidden]="tab() !== 'issues'" class="flex flex-col gap-gutter-md">
+    @if (audit.error()) {
+      <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">The check couldn’t run. Try again in a moment.</p>
+    } @else if (audit.value(); as a) {
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <p class="text-body-md text-on-surface-variant" aria-live="polite">
+          {{ a.posts }} posts checked {{ a.checkedAt | date: 'shortTime' }} · {{ count('error') }} errors, {{ count('warning') }} warnings, {{ count('notice') }} notices
+        </p>
+        <button type="button" class="btn-outline btn-sm" [disabled]="audit.isLoading()" (click)="audit.reload()">
+          <app-icon [name]="audit.isLoading() ? 'loader' : 'rotate-ccw'" class="size-4" [class.animate-spin]="audit.isLoading()" />Check again
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Show">
+        <button type="button" class="btn-sm" [class]="level() === 'all' ? 'btn-primary' : 'btn-outline'" [attr.aria-pressed]="level() === 'all'" (click)="level.set('all')">All ({{ a.issues.length }})</button>
+        @for (l of levels; track l) {
+          <button type="button" class="btn-sm" [class]="level() === l ? 'btn-primary' : 'btn-outline'" [attr.aria-pressed]="level() === l" (click)="level.set(l)">
+            {{ levelLabels[l] }} ({{ count(l) }})
+          </button>
+        }
+      </div>
+
+      @if (!shown().length) {
+        <div class="admin-panel flex items-center gap-gutter-sm p-gutter-md">
+          <app-icon name="circle-check" class="size-5 text-primary" />
+          <p>{{ a.issues.length ? 'Nothing at this level.' : 'No issues found. Nice work.' }}</p>
+        </div>
+      } @else {
+        <ul class="admin-panel divide-y divide-outline-variant">
+          @for (issue of shown(); track $index) {
+            <li class="flex flex-col gap-2 p-gutter-md sm:flex-row sm:items-start sm:justify-between">
+              <div class="flex min-w-0 items-start gap-gutter-sm">
+                <app-icon
+                  [name]="issue.level === 'error' ? 'octagon-alert' : issue.level === 'warning' ? 'triangle-alert' : 'info'"
+                  class="mt-0.5 size-5 shrink-0"
+                  [class]="issue.level === 'error' ? 'text-error' : issue.level === 'warning' ? 'text-accent' : 'text-on-surface-variant'"
+                />
+                <div class="min-w-0">
+                  <p class="font-medium">
+                    <span class="sr-only">{{ levelLabels[issue.level].slice(0, -1) }}: </span>
+                    {{ issue.post ? issue.post.title : 'Whole site' }}
+                  </p>
+                  <p class="text-body-md text-on-surface-variant">{{ issue.message }}</p>
+                </div>
+              </div>
+              <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                @if (brokenSlug(issue); as slug) {
+                  <button type="button" class="btn-outline btn-sm" (click)="redirectFrom(slug)"><app-icon name="corner-down-right" class="size-4" />Add a redirect</button>
+                }
+                @if (issue.post; as p) {
+                  <a class="btn-outline btn-sm" [routerLink]="['/admin/posts', p.id]">Fix<span class="sr-only"> “{{ p.title }}”</span></a>
+                } @else if (issue.fixLink) {
+                  @if (issue.fixLink === '/admin/seo') {
+                    <button type="button" class="btn-outline btn-sm" (click)="tab.set('robots')">Fix</button>
+                  } @else {
+                    <a class="btn-outline btn-sm" [routerLink]="issue.fixLink">Fix</a>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      <p class="text-on-surface-variant" role="status">Checking every post…</p>
+    }
+  </div>
+
+  <!-- Redirects -->
+  <div role="tabpanel" id="seo-panel-redirects" aria-labelledby="seo-tab-redirects" [hidden]="tab() !== 'redirects'" class="flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <p class="max-w-2xl text-body-md text-on-surface-variant">
+        Send an old address to a new one. When you change a published post’s URL, a redirect is added for you. Use “permanent” (301) unless the move
+        is temporary: it passes the old page’s search ranking on.
+      </p>
+      <button id="new-redirect" type="button" class="btn-primary btn-sm" (click)="openNew()"><app-icon name="plus" class="size-4" />Add redirect</button>
+    </div>
+
+    @if (editing() !== null) {
+      <section class="admin-panel p-gutter-md" aria-labelledby="redirect-form-title">
+        <h2 id="redirect-form-title" class="mb-gutter-md text-title-lg">{{ editing() ? 'Edit redirect' : 'New redirect' }}</h2>
+        @if (redirectError(); as e) {
+          <p id="redirect-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+        }
+        <form #redirectFormEl [formRoot]="redirectForm" (submit)="focusFirstError()" class="grid grid-cols-1 gap-gutter-md md:grid-cols-2" novalidate>
+          <div>
+            <label for="redirect-from" class="field-label">Old address</label>
+            <input id="redirect-from" class="input font-mono" placeholder="/old-post" autocomplete="off" [formField]="redirectForm.from" [attr.aria-invalid]="!!error(redirectForm.from)" [attr.aria-describedby]="error(redirectForm.from) ? 'redirect-from-error' : 'redirect-from-hint'" />
+            <p id="redirect-from-hint" class="field-hint">A path on this site. Pasting the full URL works too.</p>
+            @if (error(redirectForm.from); as e) {
+              <p id="redirect-from-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="redirect-to" class="field-label">New address</label>
+            <input id="redirect-to" class="input font-mono" placeholder="/posts/new-post" autocomplete="off" [formField]="redirectForm.to" [attr.aria-invalid]="!!error(redirectForm.to)" [attr.aria-describedby]="error(redirectForm.to) ? 'redirect-to-error' : 'redirect-to-hint'" />
+            <p id="redirect-to-hint" class="field-hint">A path on this site, or a full https:// link elsewhere.</p>
+            @if (error(redirectForm.to); as e) {
+              <p id="redirect-to-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <label class="flex items-center gap-2 text-body-md md:col-span-2">
+            <input type="checkbox" class="size-4 accent-primary" [formField]="redirectForm.permanent" />
+            Permanent move (301)
+          </label>
+          <div class="flex gap-gutter-sm md:col-span-2">
+            <button type="submit" class="btn-primary btn-sm" [disabled]="redirectForm().submitting()">{{ editing() ? 'Save redirect' : 'Add redirect' }}</button>
+            <button type="button" class="btn-outline btn-sm" (click)="cancel()">Cancel</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (redirects.value(); as list) {
+      @if (!list.length) {
+        <p class="admin-panel p-gutter-md text-on-surface-variant">No redirects yet.</p>
+      } @else {
+        <div class="admin-panel overflow-x-auto">
+          <table class="w-full text-left text-body-md">
+            <caption class="sr-only">Redirects</caption>
+            <thead class="border-b border-outline-variant text-label-md text-on-surface-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-2 font-medium">Old address</th>
+                <th scope="col" class="px-gutter-md py-2 font-medium">Goes to</th>
+                <th scope="col" class="px-gutter-md py-2 font-medium">Type</th>
+                <th scope="col" class="px-gutter-md py-2 text-right font-medium">Visits</th>
+                <th scope="col" class="px-gutter-md py-2"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              @for (r of list; track r.id) {
+                <tr>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm break-all">{{ r.from }}</td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm break-all">{{ r.to }}</td>
+                  <td class="px-gutter-md py-2 whitespace-nowrap">{{ r.status === 301 ? 'Permanent' : 'Temporary' }}</td>
+                  <td class="px-gutter-md py-2 text-right whitespace-nowrap">
+                    {{ r.hits }}
+                    @if (r.lastHitAt) {
+                      <span class="block text-body-sm text-on-surface-variant">last {{ r.lastHitAt | date: 'mediumDate' }}</span>
+                    }
+                  </td>
+                  <td class="px-gutter-md py-2">
+                    <div class="flex justify-end gap-1">
+                      <a class="icon-btn" [href]="r.from" target="_blank" rel="noopener" [attr.aria-label]="'Try ' + r.from + ' (opens in a new tab)'"><app-icon name="external-link" class="size-4" /></a>
+                      <button [id]="'edit-redirect-' + r.id" type="button" class="icon-btn" (click)="edit(r)" [attr.aria-label]="'Edit the redirect from ' + r.from"><app-icon name="pencil" class="size-4" /></button>
+                      <button type="button" class="icon-btn" (click)="remove(r)" [attr.aria-label]="'Delete the redirect from ' + r.from"><app-icon name="trash" class="size-4" /></button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (redirects.error()) {
+      <p class="rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">Redirects couldn’t be loaded.</p>
+    } @else {
+      <p class="text-on-surface-variant" role="status">Loading redirects…</p>
+    }
+  </div>
+
+  <!-- robots.txt -->
+  <div role="tabpanel" id="seo-panel-robots" aria-labelledby="seo-tab-robots" [hidden]="tab() !== 'robots'" class="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">
+    @let rules = robotsRules();
+    <section class="admin-panel flex flex-col gap-gutter-md p-gutter-md" aria-labelledby="robots-title">
+      <h2 id="robots-title" class="text-title-lg">Rules</h2>
+      <p class="text-body-md text-on-surface-variant">The backoffice, API and search results are always kept out, and the sitemap is always listed.</p>
+      <label class="flex items-start gap-2 text-body-md">
+        <input type="checkbox" class="mt-1 size-4 accent-primary" [checked]="rules.blockAiCrawlers" (change)="editRobots({ blockAiCrawlers: checked($event) })" aria-describedby="robots-ai-hint" />
+        <span>
+          Ask AI training crawlers not to use the site
+          <span id="robots-ai-hint" class="block text-body-sm text-on-surface-variant">GPTBot, Google-Extended, CCBot, ClaudeBot and others. Google Search and Bing are not affected.</span>
+        </span>
+      </label>
+      <div>
+        <label for="robots-extra" class="field-label">Extra rules</label>
+        <textarea
+          id="robots-extra"
+          class="input font-mono text-mono-sm"
+          rows="8"
+          spellcheck="false"
+          [value]="rules.robots"
+          (input)="editRobots({ robots: value($event) })"
+          placeholder="User-agent: Bingbot&#10;Crawl-delay: 5"
+          [attr.aria-describedby]="robotsIssues().length ? 'robots-issues' : null"
+        ></textarea>
+        @if (robotsIssues().length) {
+          <ul id="robots-issues" class="mt-1 flex flex-col gap-1">
+            @for (p of robotsIssues(); track p) {
+              <li class="field-error">{{ p }}</li>
+            }
+          </ul>
+        }
+      </div>
+      <div class="flex gap-gutter-sm">
+        <button type="button" class="btn-primary btn-sm" [disabled]="!robotsDraft() || savingRobots()" (click)="saveRobots()">
+          {{ savingRobots() ? 'Saving…' : 'Save robots.txt' }}
+        </button>
+        @if (robotsDraft()) {
+          <button type="button" class="btn-outline btn-sm" (click)="robotsDraft.set(null)">Discard changes</button>
+        }
+      </div>
+    </section>
+    <section class="admin-panel flex flex-col gap-gutter-sm p-gutter-md" aria-labelledby="robots-preview-title">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="robots-preview-title" class="text-title-lg">{{ robotsDraft() ? 'Preview (not saved)' : 'Live file' }}</h2>
+        <a class="btn-outline btn-sm" href="/robots.txt" target="_blank" rel="noopener">Open<span class="sr-only"> robots.txt in a new tab</span></a>
+      </div>
+      <pre class="max-h-[28rem] overflow-auto rounded-md bg-surface-container p-gutter-sm font-mono text-mono-sm whitespace-pre-wrap" tabindex="0" aria-label="robots.txt preview">{{ robotsPreview() }}</pre>
+    </section>
+  </div>
+</div>

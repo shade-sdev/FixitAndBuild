@@ -1,0 +1,106 @@
+<a href="#admin-main" class="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+
+<div class="flex min-h-dvh">
+  <!-- Sidebar: fixed column on large screens, a slide-over on small ones. -->
+  @if (navOpen()) {
+    <div class="fixed inset-0 z-30 bg-black/40 lg:hidden" (click)="closeNav()" aria-hidden="true"></div>
+  }
+  <aside
+    id="admin-nav"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-outline-variant bg-surface-container-low transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
+    [class]="navOpen() ? 'translate-x-0' : 'max-lg:invisible max-lg:-translate-x-full'"
+    (keydown.escape)="closeNav()"
+  >
+    <div class="flex h-16 items-center justify-between gap-2 px-gutter-md">
+      <a routerLink="/admin" class="flex items-center gap-2">
+        <span class="inline-flex size-8 items-center justify-center rounded-md bg-accent text-white"><app-icon name="hammer" class="size-4" /></span>
+        <span class="font-headline text-title-lg">Fix It &amp; Build</span>
+      </a>
+      <button id="admin-nav-close" type="button" class="icon-btn size-9 lg:hidden" (click)="closeNav()">
+        <app-icon name="x" class="size-5" label="Close menu" />
+      </button>
+    </div>
+
+    <nav aria-label="Studio" class="flex-1 overflow-y-auto px-gutter-sm py-gutter-sm">
+      <ul class="flex flex-col gap-0.5">
+        @for (item of nav(); track item.link) {
+          <li>
+            <a
+              [routerLink]="item.link"
+              routerLinkActive="bg-primary-container text-on-primary-container font-medium"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              ariaCurrentWhenActive="page"
+              class="flex min-h-10 items-center gap-3 rounded-md px-3 text-body-md text-on-surface hover:bg-surface-container-high"
+            >
+              <app-icon [name]="item.icon" class="size-4" />
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="label-caps mt-gutter-lg px-3 text-on-surface-variant">Coming next</p>
+      <p class="px-3 pt-1 text-body-sm text-on-surface-variant">Launch checks, performance work and analytics arrive in the next phase.</p>
+    </nav>
+
+    <a routerLink="/" class="m-gutter-sm flex min-h-10 items-center gap-2 rounded-md px-3 text-body-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface">
+      <app-icon name="external-link" class="size-4" />
+      View the site
+    </a>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 flex h-16 items-center gap-gutter-sm border-b border-outline-variant bg-surface/95 px-page-margin backdrop-blur">
+      <button id="admin-nav-open" type="button" class="icon-btn -ml-2 lg:hidden" aria-controls="admin-nav" [attr.aria-expanded]="navOpen()" (click)="openNav()">
+        <app-icon name="menu" class="size-5" label="Open menu" />
+      </button>
+      <div class="flex-1"></div>
+
+      <a routerLink="/admin/posts/new" class="btn-primary btn-sm hidden sm:inline-flex">
+        <app-icon name="plus" class="size-4" />
+        New post
+      </a>
+      <button type="button" class="icon-btn" [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+        <app-icon [name]="theme.dark() ? 'sun' : 'moon'" class="size-5" label="Dark mode" />
+      </button>
+
+      <div class="relative" (focusout)="closeAccount($event)">
+        <button
+          type="button"
+          class="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-surface-container-low"
+          aria-haspopup="true"
+          aria-controls="account-menu"
+          [attr.aria-expanded]="accountOpen()"
+          (click)="accountOpen.update((v) => !v)"
+          (keydown.escape)="accountOpen.set(false)"
+        >
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary text-label-sm text-on-primary" aria-hidden="true">{{ auth.initials() }}</span>
+          <span class="hidden text-left leading-tight md:block">
+            <span class="block text-body-md font-medium">{{ auth.user()?.name }}</span>
+            <span class="block text-body-sm text-on-surface-variant">{{ roleLabel() }}</span>
+          </span>
+          <app-icon name="chevron-down" class="size-4 text-on-surface-variant" />
+          <span class="sr-only">Account menu</span>
+        </button>
+        @if (accountOpen()) {
+          <div id="account-menu" class="absolute right-0 mt-2 w-56 rounded-md border border-outline-variant bg-surface-container p-1 shadow-soft" (keydown.escape)="accountOpen.set(false)">
+            <p class="truncate px-3 py-2 text-body-sm text-on-surface-variant">{{ auth.user()?.email }}</p>
+            <a routerLink="/admin/account" class="flex min-h-10 items-center gap-2 rounded px-3 text-body-md hover:bg-surface-container-low">
+              <app-icon name="key" class="size-4" />
+              Change password
+            </a>
+            <button type="button" class="flex min-h-10 w-full items-center gap-2 rounded px-3 text-body-md hover:bg-surface-container-low" (click)="auth.logout()">
+              <app-icon name="log-out" class="size-4" />
+              Sign out
+            </button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main id="admin-main" tabindex="-1" class="flex-1 px-page-margin py-gutter-xl outline-none">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-media-picker-host />

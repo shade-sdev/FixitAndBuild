@@ -1,0 +1,217 @@
+@let b = block();
+@let i = id();
+<div class="flex flex-col gap-gutter-md">
+  <!-- Link first: paste it and the rest can be filled in for you -->
+  <div>
+    <label [for]="i + '-url'" class="field-label"
+      >Product link
+      <span class="font-normal text-on-surface-variant"
+        >(Amazon, AliExpress, eBay or any shop)</span
+      ></label
+    >
+    <div class="flex flex-col gap-gutter-sm sm:flex-row">
+      <input
+        [id]="i + '-url'"
+        type="url"
+        class="input flex-1"
+        placeholder="https://"
+        [value]="b.url"
+        (input)="setUrl(value($event))"
+        (keydown.enter)="$event.preventDefault(); fetch()"
+        [attr.aria-describedby]="i + '-store'"
+      />
+      <button
+        type="button"
+        class="btn-outline shrink-0"
+        [disabled]="loading() || !b.url.trim()"
+        (click)="fetch()"
+      >
+        <app-icon
+          [name]="loading() ? 'loader' : 'sparkles'"
+          class="size-4"
+          [class.animate-spin]="loading()"
+        />
+        {{ loading() ? 'Reading the page…' : 'Get product details' }}
+      </button>
+    </div>
+    <div [id]="i + '-store'" class="mt-1 text-body-sm" aria-live="polite">
+      @if (store(); as s) {
+        @if (s.tagged === true) {
+          <p class="flex items-center gap-1 text-on-surface-variant">
+            <app-icon name="circle-check" class="size-4 text-primary" />{{
+              s.id === 'network'
+                ? 'Affiliate network link'
+                : s.name + ' link with your affiliate ID'
+            }}
+          </p>
+        } @else if (s.tagged === false) {
+          <p class="flex items-start gap-1 text-error">
+            <app-icon name="info" class="mt-0.5 size-4 shrink-0" />
+            <span
+              >This {{ s.name }} link has no affiliate ID, so it won’t earn a commission.
+              {{ s.tagHelp }}</span
+            >
+          </p>
+        } @else {
+          <p class="text-on-surface-variant">
+            {{ s.name }} link. Use the link from your {{ s.name }} affiliate program to earn a
+            commission.
+          </p>
+        }
+      } @else if (b.url.trim()) {
+        <p class="text-on-surface-variant">
+          Links on product cards are marked as sponsored for search engines.
+        </p>
+      }
+    </div>
+  </div>
+
+  @if (error(); as e) {
+    <p
+      class="rounded-md border border-outline-variant bg-surface-container p-gutter-sm text-body-md"
+      role="status"
+    >
+      {{ e }}
+    </p>
+  }
+
+  @if (preview(); as p) {
+    <div
+      class="rounded-md border border-primary/50 bg-surface-container-low p-gutter-md"
+      role="group"
+      [attr.aria-labelledby]="i + '-preview-title'"
+    >
+      <p [id]="i + '-preview-title'" class="label-caps mb-gutter-sm text-on-surface-variant">
+        Found on {{ p.store?.name ?? p.siteName ?? 'the page' }}
+      </p>
+      <div class="flex flex-col gap-gutter-md sm:flex-row">
+        @if (p.image) {
+          <img
+            [src]="p.image"
+            alt=""
+            class="size-28 shrink-0 rounded-md bg-white object-contain"
+            referrerpolicy="no-referrer"
+          />
+        }
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <p class="text-title-md">{{ p.title }}</p>
+          <p class="text-body-md text-on-surface-variant">
+            {{ p.price ?? 'No price found' }}
+            @if (p.rating) {
+              · {{ p.rating }} out of 5 stars
+            }
+          </p>
+          @if (p.image) {
+            <label class="mt-1 flex items-center gap-2 text-body-md">
+              <input
+                type="checkbox"
+                class="size-4 accent-primary"
+                [checked]="savePhoto()"
+                (change)="savePhoto.set(checked($event))"
+              />
+              Save the photo to the media library and use it
+            </label>
+          }
+        </div>
+      </div>
+      <div class="mt-gutter-md flex flex-wrap gap-gutter-sm">
+        <button
+          [id]="i + '-apply'"
+          type="button"
+          class="btn-primary btn-sm"
+          [disabled]="applying()"
+          (click)="apply()"
+        >
+          <app-icon
+            [name]="applying() ? 'loader' : 'check'"
+            class="size-4"
+            [class.animate-spin]="applying()"
+          />
+          {{ applying() ? 'Saving the photo…' : 'Use these details' }}
+        </button>
+        <button type="button" class="btn-outline btn-sm" (click)="preview.set(null)">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+    <div class="sm:col-span-2">
+      <label [for]="i + '-name'" class="field-label">Product name</label>
+      <input
+        [id]="i + '-name'"
+        class="input"
+        maxlength="300"
+        [value]="b.name"
+        (input)="changed.emit({ name: value($event) })"
+      />
+    </div>
+    <div>
+      <label [for]="i + '-price'" class="field-label">Price</label>
+      <input
+        [id]="i + '-price'"
+        class="input"
+        maxlength="40"
+        [value]="b.price ?? ''"
+        (input)="changed.emit({ price: value($event) || undefined })"
+      />
+    </div>
+    <div>
+      <label [for]="i + '-shop'" class="field-label">Shop</label>
+      <input
+        [id]="i + '-shop'"
+        class="input"
+        maxlength="60"
+        [value]="b.store ?? ''"
+        placeholder="e.g. Amazon"
+        (input)="changed.emit({ store: value($event) || undefined })"
+      />
+    </div>
+    <div>
+      <label [for]="i + '-rating'" class="field-label">Rating (0–5)</label>
+      <input
+        [id]="i + '-rating'"
+        type="number"
+        min="0"
+        max="5"
+        step="0.5"
+        class="input"
+        [value]="b.rating ?? ''"
+        (input)="changed.emit({ rating: rating($event) })"
+      />
+    </div>
+    <div>
+      <label [for]="i + '-label'" class="field-label"
+        >Label <span class="font-normal text-on-surface-variant">(e.g. Our pick)</span></label
+      >
+      <input
+        [id]="i + '-label'"
+        class="input"
+        maxlength="60"
+        [value]="b.label ?? ''"
+        (input)="changed.emit({ label: value($event) || undefined })"
+      />
+    </div>
+    <div class="sm:col-span-2">
+      <label [for]="i + '-cta'" class="field-label">Button text</label>
+      <input
+        [id]="i + '-cta'"
+        class="input"
+        maxlength="60"
+        [value]="b.cta ?? ''"
+        [placeholder]="b.store ? 'Check price at ' + b.store : 'Check price'"
+        (input)="changed.emit({ cta: value($event) || undefined })"
+      />
+    </div>
+    <div class="sm:col-span-2">
+      <app-image-field
+        [id]="i + '-img'"
+        [image]="b.image"
+        [withCaption]="false"
+        emptyLabel="Choose a product photo (optional)"
+        (imageChange)="changed.emit({ image: $event ?? undefined })"
+      />
+    </div>
+  </div>
+</div>

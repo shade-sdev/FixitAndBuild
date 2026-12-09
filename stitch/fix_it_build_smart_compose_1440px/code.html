@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Compose — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar) return;
+      const collapsed = sidebar.dataset.collapsed === 'true';
+      sidebar.dataset.collapsed = collapsed ? 'false' : 'true';
+      sidebar.classList.toggle('w-[240px]', collapsed);
+      sidebar.classList.toggle('w-[76px]', !collapsed);
+      labels.forEach((el) => el.classList.toggle('hidden', !collapsed));
+    }
+
+    function runSmartCompose() {
+      const status = document.getElementById('compose-progress');
+      const label = document.getElementById('compose-progress-text');
+      if (!status || !label) return;
+      status.classList.remove('hidden');
+      const steps = [
+        'Analyzing text…',
+        'Matching images…',
+        'Building layout…',
+        'Layout ready · 2 images placed'
+      ];
+      steps.forEach((msg, idx) => {
+        setTimeout(() => { label.textContent = msg; }, idx * 650);
+      });
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar Navigation -->
+    <aside id="admin-sidebar" data-collapsed="false" aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between py-4 px-3 transition-all duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+            <span class="sidebar-label font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Fix It &amp; Build</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Dashboard</span></a>
+          <a href="#posts" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Posts</span></a>
+          <a href="#new-post" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="pen-line" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">New post</span></a>
+          <a href="#ai-import" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-json" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">AI Import</span></a>
+          <a href="#smart-compose" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium"><i data-lucide="sparkles" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Smart Compose</span></a>
+          <a href="#media" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="image" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Media library</span></a>
+          <a href="#taxonomies" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="tags" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Categories &amp; Tags</span></a>
+          <a href="#ads" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Ads</span></a>
+          <a href="#seo" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="search-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">SEO</span></a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Settings</span></a>
+        </nav>
+      </div>
+
+      <div class="px-2 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant">
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-body-sm font-semibold truncate">Samira Vance</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant truncate">Managing Editor</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-6 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Smart Compose</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm uppercase">Auto-layout</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant bg-light-surface-container">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden" stroke-width="1.5"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block" stroke-width="1.5"></i>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant">
+        </div>
+      </header>
+
+      <!-- Split 2-Panel Workspace: Left Inputs + Right Result -->
+      <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start max-w-[1200px] w-full">
+
+        <!-- LEFT PANEL: Inputs (5 cols) -->
+        <section aria-label="Inputs" class="lg:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-5">
+          <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+            <h2 class="font-headline text-headline-sm">Inputs</h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">Raw text + photos</span>
+          </div>
+
+          <!-- Raw Article Text -->
+          <div class="flex flex-col gap-1.5">
+            <label for="raw-article-text" class="font-label text-label-lg">Raw article text</label>
+            <textarea id="raw-article-text" rows="6" class="w-full p-3 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant font-body text-body-sm">Shut off both angle stops under the sink and open the faucet handle to bleed residual pressure. Use a basin wrench to loosen the mounting nuts on the old kitchen faucet. Clean the sink deck with mineral spirits, seat the new gasket, and hand-tighten braided supply lines.</textarea>
+          </div>
+
+          <!-- Image Drop Zone + Uploaded Thumbnails with Auto Alt Text -->
+          <div class="flex flex-col gap-2.5">
+            <span class="font-label text-label-lg">Uploaded images (3)</span>
+            <div class="rounded border border-dashed border-light-outline bg-light-surface-container-low p-3 text-center flex items-center justify-center gap-2 font-body text-body-sm text-light-on-surface-variant">
+              <i data-lucide="image-plus" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+              <span>Drop more workshop photos here</span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-start gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt="Basin wrench on workbench" class="w-14 h-14 rounded object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm font-medium text-balance">Alt: Brass basin wrench beside shutoff valve</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Tools laid out before removing the old faucet.</p>
+                </div>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-start gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Braided supply line fitting" class="w-14 h-14 rounded object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm font-medium text-balance">Alt: Tightening braided stainless supply lines</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Close-up of wrench on 3/8-inch compression nut.</p>
+                </div>
+              </div>
+              <div class="p-2.5 rounded border border-light-outline-variant bg-light-surface-container-low flex items-start gap-2.5">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyFkv87gMMt70BXcsOt6LolPKnqOJj3ulupUexKgH9jOgwt7gPrGiZ-FKnH_AYzEkHj0I-Ffd8KynBBK8dUC86GpMG-ia1sN2NfP-yPCDBUGJMISaQBNeEaiz_DdqnVITn8b6wI9R8QUkO6X5TBursYZ9Ezf0qVAtVRNolC6x7Nxm1XZTqwf_GbdO3sVy1WBZmst4mDea8QCEQcWCtGLxr9TgQjuf1zA2tAI34gTUl7awP2Vzu8GOmWYkpstXnnw" alt="Finished brass valve check" class="w-14 h-14 rounded object-cover shrink-0">
+                <div class="min-w-0">
+                  <p class="font-body text-body-sm font-medium text-balance">Alt: Brass fitting pressure inspection</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant text-balance">Checking for drips after turning stops back on.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Composition Options -->
+          <div class="flex flex-col gap-3 border-t border-light-outline-variant pt-4 font-body text-body-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1">
+                <label for="compose-tone" class="font-medium">Tone</label>
+                <select id="compose-tone" class="min-h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                  <option selected>Practical &amp; Calm</option>
+                  <option>Technical Workshop</option>
+                  <option>Beginner-Friendly</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="compose-ads" class="font-medium">In-article ads</label>
+                <input id="compose-ads" type="number" value="2" min="0" max="5" class="min-h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="compose-layout" class="font-medium">Layout style</label>
+              <select id="compose-layout" class="min-h-9 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-sm">
+                <option>Classic</option>
+                <option>Magazine</option>
+                <option selected>Step-by-step guide</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-1">
+              <label class="flex items-center justify-between cursor-pointer"><span>Auto-add table of contents</span><input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-accent"></label>
+              <label class="flex items-center justify-between cursor-pointer"><span>Auto-add key takeaways</span><input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-accent"></label>
+              <label class="flex items-center justify-between cursor-pointer"><span>Auto-add FAQ</span><input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-accent"></label>
+            </div>
+          </div>
+
+          <!-- Compose Post Accent Button + Progress State -->
+          <div class="flex flex-col gap-2.5">
+            <button type="button" onclick="runSmartCompose()" class="w-full min-h-11 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 hover:opacity-90">
+              <i data-lucide="sparkles" class="w-4 h-4" stroke-width="1.75"></i>
+              <span>Compose post</span>
+            </button>
+            <div id="compose-progress" class="rounded bg-light-primary-container text-light-on-primary-container px-3 py-2 flex items-center gap-2 font-mono text-mono-sm">
+              <i data-lucide="loader-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+              <span id="compose-progress-text">Analyzing text… Matching images… Building layout…</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: Result (7 cols) -->
+        <section aria-label="Composed result" class="lg:col-span-7 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-5">
+
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-3">
+            <h2 class="font-headline text-headline-sm">Result preview</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="runSmartCompose()" class="min-h-9 px-3.5 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-lg inline-flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-4 h-4" stroke-width="1.5"></i>
+                <span>Regenerate layout</span>
+              </button>
+              <button type="button" class="min-h-9 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center gap-1.5">
+                <span>Accept &amp; open in editor</span>
+                <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="1.75"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Composed Article Preview -->
+          <article class="flex flex-col gap-4">
+            <span class="self-start px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs · Step-by-step guide</span>
+            <h3 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">How to replace a kitchen faucet without leaks</h3>
+
+            <!-- Auto Key Takeaways -->
+            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3.5 text-body-sm">
+              <p class="font-title text-title-md mb-1">Key takeaways</p>
+              <p class="text-light-on-surface-variant">Bleed pressure before loosening supply lines, clean the deck with mineral spirits, and inspect under full pressure.</p>
+            </div>
+
+            <!-- Section 1 + Placed Image #1 with Confidence Badge + Drag/Swap/Re-place -->
+            <div class="flex flex-col gap-2">
+              <h4 class="font-headline text-headline-sm">1. Removing the old faucet</h4>
+              <p class="font-body text-body-md text-light-on-surface-variant">Shut off both angle stops under the sink and use a basin wrench to loosen the mounting nuts.</p>
+
+              <div class="rounded-lg border border-light-outline-variant overflow-hidden bg-light-surface-container-low">
+                <div class="px-3 py-2 bg-light-surface-container border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">
+                    <i data-lucide="sparkles" class="w-3 h-3" stroke-width="1.5"></i>
+                    Matched to section: Removing the old faucet – 92%
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Drag image" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm inline-flex items-center gap-1 cursor-grab"><i data-lucide="grip-vertical" class="w-3.5 h-3.5" stroke-width="1.5"></i> Move</button>
+                    <button type="button" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm">Swap</button>
+                    <button type="button" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm text-light-primary">Re-place</button>
+                  </div>
+                </div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt="Brass basin wrench beside shutoff valve" class="w-full h-44 object-cover">
+              </div>
+            </div>
+
+            <!-- Section 2 + Placed Image #2 with Confidence Badge -->
+            <div class="flex flex-col gap-2">
+              <h4 class="font-headline text-headline-sm">2. Tightening supply lines</h4>
+              <p class="font-body text-body-md text-light-on-surface-variant">Seat the new gasket cleanly on the deck and hand-tighten the braided stainless supply lines plus a quarter turn.</p>
+
+              <div class="rounded-lg border border-light-outline-variant overflow-hidden bg-light-surface-container-low">
+                <div class="px-3 py-2 bg-light-surface-container border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">
+                    <i data-lucide="sparkles" class="w-3 h-3" stroke-width="1.5"></i>
+                    Matched to section: Tightening supply lines – 88%
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" aria-label="Drag image" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm inline-flex items-center gap-1 cursor-grab"><i data-lucide="grip-vertical" class="w-3.5 h-3.5" stroke-width="1.5"></i> Move</button>
+                    <button type="button" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm">Swap</button>
+                    <button type="button" class="px-2 py-1 rounded border border-light-outline-variant font-label text-body-sm text-light-primary">Re-place</button>
+                  </div>
+                </div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Tightening braided stainless supply lines" class="w-full h-40 object-cover">
+              </div>
+            </div>
+          </article>
+
+          <!-- Unused Images Tray at Bottom -->
+          <div class="border-t border-light-outline-variant pt-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Unused images tray (1)</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">Drag into any section above</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyFkv87gMMt70BXcsOt6LolPKnqOJj3ulupUexKgH9jOgwt7gPrGiZ-FKnH_AYzEkHj0I-Ffd8KynBBK8dUC86GpMG-ia1sN2NfP-yPCDBUGJMISaQBNeEaiz_DdqnVITn8b6wI9R8QUkO6X5TBursYZ9Ezf0qVAtVRNolC6x7Nxm1XZTqwf_GbdO3sVy1WBZmst4mDea8QCEQcWCtGLxr9TgQjuf1zA2tAI34gTUl7awP2Vzu8GOmWYkpstXnnw" alt="Brass fitting pressure inspection" class="w-14 h-10 rounded object-cover">
+                <span class="font-body text-body-sm">Brass fitting pressure inspection</span>
+              </div>
+              <button type="button" class="min-h-8 px-3 rounded border border-light-outline-variant bg-light-surface-container font-label text-body-sm text-light-primary">Place in post</button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

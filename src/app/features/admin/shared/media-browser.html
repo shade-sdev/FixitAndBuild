@@ -1,0 +1,129 @@
+<!-- Upload: drop zone + button. The file input is the real control (keyboard and screen readers). -->
+<div
+  class="flex flex-col items-center gap-gutter-sm rounded-lg border-2 border-dashed p-gutter-lg text-center transition-colors"
+  [class]="dragging() ? 'border-primary bg-primary-container' : 'border-outline-variant bg-surface-container-low'"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <app-icon name="upload" class="size-6 text-primary" />
+  <p class="text-body-md">Drop {{ onlyKind() === 'image' ? 'images' : 'images or videos' }} here, or</p>
+  <label class="btn-primary btn-sm cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+    Choose files
+    <input type="file" class="sr-only" multiple [accept]="accepted()" (change)="onPick($event)" />
+  </label>
+  <p class="text-body-sm text-on-surface-variant">
+    JPEG, PNG, WebP, AVIF, GIF{{ onlyKind() === 'image' ? '' : ', MP4 or WebM' }} · large photos are resized to 2400 px · up to 100 MB
+  </p>
+</div>
+
+@if (uploads.jobs().length) {
+  <div class="flex flex-col gap-2" aria-live="polite">
+    <div class="flex items-center justify-between">
+      <h3 class="text-label-lg">Uploads</h3>
+      <button type="button" class="text-body-sm text-on-surface-variant underline hover:text-on-surface" (click)="uploads.clearFinished()">Clear finished</button>
+    </div>
+    <ul class="flex flex-col gap-2">
+      @for (job of uploads.jobs(); track job.id) {
+        <li class="flex flex-col gap-1 rounded-md border border-outline-variant bg-surface-container p-2 text-body-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate">{{ job.filename }}</span>
+            <span [class.text-error]="job.status === 'error'" [class.text-success]="job.status === 'done'">
+              {{ job.status === 'done' ? 'Uploaded' : job.status === 'error' ? 'Failed' : job.progress + '%' }}
+            </span>
+          </div>
+          @if (job.status === 'uploading') {
+            <progress class="h-1.5 w-full accent-primary" max="100" [value]="job.progress" [attr.aria-label]="'Uploading ' + job.filename"></progress>
+          }
+          @if (job.error) {
+            <p class="text-error">{{ job.error }}</p>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<!-- Filters -->
+<div class="flex flex-wrap items-center gap-gutter-sm">
+  @if (!onlyKind()) {
+    <div role="group" aria-label="File type" class="flex rounded-md border border-outline-variant bg-surface-container p-0.5">
+      @for (k of [['', 'All'], ['image', 'Images'], ['video', 'Videos']]; track k[0]) {
+        <button
+          type="button"
+          class="min-h-9 rounded px-3 text-body-md"
+          [class]="kind() === k[0] ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface-variant hover:text-on-surface'"
+          [attr.aria-pressed]="kind() === k[0]"
+          (click)="setKind(k[0])"
+        >
+          {{ k[1] }}
+        </button>
+      }
+    </div>
+  }
+  <label class="sr-only" [for]="idPrefix() + '-search'">Search by file name or alt text</label>
+  <input [id]="idPrefix() + '-search'" type="search" class="input min-w-48 flex-1" placeholder="Search file name or alt text…" [value]="q()" (input)="setQuery($event)" />
+  <label class="flex min-h-10 items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-3 text-body-md">
+    <input type="checkbox" class="size-4 accent-primary" [checked]="unused()" (change)="setUnused($event)" />
+    Unused only
+  </label>
+  <label class="sr-only" [for]="idPrefix() + '-sort'">Sort</label>
+  <select [id]="idPrefix() + '-sort'" class="input w-auto" [value]="sort()" (change)="setSort($event)">
+    <option value="newest">Newest first</option>
+    <option value="largest">Largest first</option>
+    <option value="used">Most used</option>
+  </select>
+</div>
+
+@if (error(); as e) {
+  <p class="rounded-md border border-error/40 bg-error/5 p-gutter-md text-error" role="alert">{{ e }}</p>
+}
+
+<!-- Grid -->
+<ul class="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 xl:grid-cols-4" [class.opacity-60]="list.isLoading()" [attr.aria-busy]="list.isLoading()">
+  @for (m of list.value()?.items ?? []; track m.id) {
+    <li>
+      <button
+        type="button"
+        class="group flex w-full flex-col overflow-hidden rounded-md border bg-surface-container text-left transition-shadow hover:shadow-soft"
+        [class]="selectedId() === m.id ? 'border-primary ring-2 ring-primary' : 'border-outline-variant'"
+        [attr.aria-pressed]="selectedId() === m.id"
+        (click)="choose.emit(m)"
+      >
+        <span class="relative block aspect-[4/3] bg-surface-container-high">
+          @if (m.kind === 'image') {
+            <img [src]="m.url" [alt]="m.alt" class="size-full object-cover" loading="lazy" [style.object-position]="m.focal.x + '% ' + m.focal.y + '%'" />
+          } @else {
+            <video [src]="m.url + '#t=0.5'" class="size-full object-cover" preload="metadata" muted aria-hidden="true"></video>
+            <span class="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-body-sm text-white">
+              <app-icon name="play" class="size-3" />{{ duration(m.duration) || 'Video' }}
+            </span>
+          }
+          @if (!m.alt && m.kind === 'image') {
+            <span class="absolute top-1.5 left-1.5 rounded bg-cat-build-bg px-1.5 py-0.5 text-label-sm text-cat-build-text">No alt text</span>
+          }
+        </span>
+        <span class="flex flex-col gap-0.5 p-2">
+          <span class="truncate text-body-sm font-medium">{{ m.filename }}</span>
+          <span class="text-body-sm text-on-surface-variant">
+            {{ m.size | fileSize }}{{ m.width ? ' · ' + m.width + '×' + m.height : '' }} · {{ m.uses ? 'used ' + m.uses + '×' : 'unused' }}
+          </span>
+        </span>
+      </button>
+    </li>
+  } @empty {
+    <li class="col-span-full py-section text-center text-on-surface-variant">
+      {{ list.isLoading() ? 'Loading files…' : 'No files yet. Upload some above.' }}
+    </li>
+  }
+</ul>
+
+@if (list.value(); as l) {
+  @if (l.pageCount > 1) {
+    <nav aria-label="Media pages" class="flex items-center justify-between gap-gutter-md">
+      <button type="button" class="btn-outline btn-sm" [disabled]="l.page <= 1" (click)="page.set(l.page - 1)">Previous</button>
+      <p class="text-body-md text-on-surface-variant">Page {{ l.page }} of {{ l.pageCount }} · {{ l.total | number }} files</p>
+      <button type="button" class="btn-outline btn-sm" [disabled]="l.page >= l.pageCount" (click)="page.set(l.page + 1)">Next</button>
+    </nav>
+  }
+}

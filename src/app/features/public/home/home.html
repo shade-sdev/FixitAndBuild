@@ -1,0 +1,175 @@
+@let d = data();
+@if (d) {
+  <h1 class="sr-only">{{ site().name }} — {{ site().tagline }}</h1>
+
+  <div class="flex flex-col gap-section pb-section">
+    <div class="page-container pt-gutter-lg">
+      <app-ad-slot format="leaderboard" />
+    </div>
+
+    @if (firstPage()) {
+      <!-- Featured story + trending -->
+      <section aria-label="Featured and trending stories" class="page-container grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+        @if (d.featured; as f) {
+          <article class="group relative flex flex-col gap-gutter-md lg:col-span-8">
+            <div class="relative aspect-video overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
+              <img
+                [ngSrc]="f.hero.src" [style.object-position]="f.hero | objectPosition"
+                [alt]="f.hero.alt"
+                fill
+                priority
+                sizes="(min-width: 1024px) 65vw, 100vw"
+                class="object-cover transition-transform duration-[400ms] ease-card group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <app-category-chip class="relative z-10" [category]="f.category" size="md" />
+                <span class="text-body-sm text-on-surface-variant tabular-nums">
+                  <time [attr.datetime]="f.publishedAt">{{ f.publishedAt | date: 'MMM d, y' }}</time> · {{ f.readMinutes | readTime }}
+                </span>
+              </div>
+              <h2 class="font-headline text-display-lg-mobile text-balance lg:text-display-lg">
+                <a [routerLink]="['/posts', f.slug]" class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">{{ f.title }}</a>
+              </h2>
+              <p class="line-clamp-2 max-w-prose text-body-lg text-pretty text-on-surface-variant">{{ f.excerpt }}</p>
+              <div class="flex items-center gap-gutter-sm pt-1">
+                <img [ngSrc]="f.author.avatar.src" alt="" width="36" height="36" class="size-9 rounded-full border border-outline-variant object-cover" />
+                <span class="text-title-md">{{ f.author.name }}</span>
+                <span class="text-body-sm text-on-surface-variant">· {{ f.author.role }}</span>
+              </div>
+            </div>
+          </article>
+        }
+
+        <aside aria-labelledby="trending-title" class="card flex flex-col gap-gutter-md p-gutter-lg lg:col-span-4">
+          <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+            <h2 id="trending-title" class="font-headline text-headline-sm">Trending now</h2>
+            <app-icon name="trending-up" class="size-5 text-accent" />
+          </div>
+          <ol class="flex flex-col divide-y divide-outline-variant">
+            @for (post of d.trending; track post.id; let i = $index) {
+              <li class="group relative flex items-start gap-gutter-md py-gutter-md first:pt-0 last:pb-0">
+                <span class="shrink-0 pt-1 font-headline text-headline-md leading-none text-primary tabular-nums" aria-hidden="true">0{{ i + 1 }}</span>
+                <div class="flex flex-col gap-1">
+                  <app-category-chip class="relative z-10" [category]="post.category" />
+                  <h3 class="font-headline text-title-lg">
+                    <a [routerLink]="['/posts', post.slug]" class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">{{ post.title }}</a>
+                  </h3>
+                  <span class="text-body-sm text-on-surface-variant tabular-nums">{{ post.author.name }} · {{ post.readMinutes | readTime }}</span>
+                </div>
+              </li>
+            }
+          </ol>
+        </aside>
+      </section>
+    }
+
+    <!-- Latest posts + sidebar -->
+    <section aria-labelledby="latest-title" class="page-container grid grid-cols-1 gap-gutter-xl lg:grid-cols-12">
+      <div class="flex flex-col gap-gutter-lg lg:col-span-9">
+        <div class="flex items-baseline justify-between border-b border-outline-variant pb-gutter-sm">
+          <h2 id="latest-title" class="font-headline text-headline-md">
+            Latest posts
+            @if (!firstPage()) {
+              <span class="text-on-surface-variant">· page {{ d.latest.page }}</span>
+            }
+          </h2>
+        </div>
+        <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+          @for (post of d.latest.items; track post.id) {
+            <li><app-post-card [post]="post" /></li>
+          }
+        </ul>
+        <app-pager [page]="d.latest.page" [pageCount]="d.latest.pageCount" />
+      </div>
+      <!-- Below the fold on phones: server-rendered, hydrated when it scrolls into view. -->
+      @defer (on immediate; hydrate on viewport) {
+        <app-sidebar class="lg:col-span-3" />
+      }
+    </section>
+
+    @if (firstPage()) {
+      <!-- Category spotlight -->
+      <section aria-labelledby="categories-title" class="border-y border-outline-variant bg-surface-container-low py-gutter-xl">
+        <div class="page-container flex flex-col gap-gutter-lg">
+          <h2 id="categories-title" class="font-headline text-headline-md">Explore by category</h2>
+          <ul class="flex snap-x gap-gutter-md relative overflow-x-auto pb-2">
+            @for (cat of d.categories; track cat.slug) {
+              <li class="w-60 shrink-0 snap-start">
+                <a [routerLink]="['/category', cat.slug]" class="group relative flex h-36 flex-col justify-end overflow-hidden rounded-lg p-gutter-md text-white">
+                  @if (cat.cover) {
+                    <img [ngSrc]="cat.cover.src" [style.object-position]="cat.cover | objectPosition" alt="" fill sizes="(min-width: 768px) 20vw, 60vw" class="object-cover transition-transform duration-[400ms] ease-card group-hover:scale-[1.05]" />
+                  }
+                  <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></span>
+                  <span class="relative font-headline text-headline-sm">{{ cat.name }}</span>
+                  <span class="relative text-body-sm">{{ cat.count }} posts</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- Editor's picks (bento) -->
+      <section aria-labelledby="picks-title" class="page-container flex flex-col gap-gutter-lg">
+        <h2 id="picks-title" class="border-b border-outline-variant pb-gutter-sm font-headline text-headline-md">Editor's picks</h2>
+        <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-4 md:grid-rows-2">
+          @for (post of d.editorsPicks; track post.id; let i = $index) {
+            <li
+              class="group relative overflow-hidden rounded-lg"
+              [class]="i === 0 ? 'min-h-80 md:col-span-2 md:row-span-2' : i === 1 ? 'min-h-56 md:col-span-2' : 'min-h-56'"
+            >
+              <img [ngSrc]="post.hero.src" [style.object-position]="post.hero | objectPosition" [alt]="post.hero.alt" fill sizes="(min-width: 768px) 50vw, 100vw" class="object-cover transition-transform duration-[400ms] ease-card group-hover:scale-[1.03]" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
+              <div class="absolute inset-x-0 bottom-0 flex flex-col gap-gutter-xs p-gutter-lg text-white">
+                <app-category-chip class="relative z-10" [category]="post.category" />
+                <h3 class="font-headline text-balance" [class]="i === 0 ? 'text-headline-lg-mobile' : 'text-headline-sm'">
+                  <a [routerLink]="['/posts', post.slug]" class="after:absolute after:inset-0 after:content-[''] group-hover:underline">{{ post.title }}</a>
+                </h3>
+                <span class="text-body-sm text-white/85">{{ post.author.name }} · {{ post.readMinutes | readTime }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <div class="page-container">
+        @defer (on immediate; hydrate on viewport) {
+          <app-ad-slot format="in-feed" />
+        }
+      </div>
+
+      <!-- Watch -->
+      @if (d.videos.length) {
+        <section aria-labelledby="watch-title" class="page-container flex flex-col gap-gutter-lg">
+          <h2 id="watch-title" class="flex items-center gap-2 border-b border-outline-variant pb-gutter-sm font-headline text-headline-md">
+            <app-icon name="play" class="size-5 text-primary" /> Watch
+          </h2>
+          @defer (on immediate; hydrate on viewport) {
+            <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
+              @for (post of d.videos; track post.id) {
+                <li><app-post-card [post]="post" /></li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      <!-- Newsletter band -->
+      <section aria-labelledby="band-title" class="page-container">
+        <div class="flex flex-col items-start justify-between gap-gutter-lg rounded-xl bg-primary p-gutter-xl text-on-primary lg:flex-row lg:items-center lg:p-section">
+          <div class="flex max-w-xl flex-col gap-gutter-xs">
+            <h2 id="band-title" class="font-headline text-headline-lg-mobile text-balance lg:text-headline-lg">Get the Sunday {{ site().newsletterName }}</h2>
+            <p class="text-body-lg">One practical repair guide, one honest tool teardown, and zero spam — every Sunday.</p>
+          </div>
+          @defer (on immediate; hydrate on viewport) {
+            <app-newsletter-form variant="band" class="w-full lg:w-auto" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <app-not-found />
+}

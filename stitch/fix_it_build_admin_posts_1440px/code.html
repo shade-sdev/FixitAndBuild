@@ -1,0 +1,646 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Posts — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      updateSelectionUI();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar) return;
+      const collapsed = sidebar.dataset.collapsed === 'true';
+      sidebar.dataset.collapsed = collapsed ? 'false' : 'true';
+      sidebar.classList.toggle('w-[240px]', collapsed);
+      sidebar.classList.toggle('w-[76px]', !collapsed);
+      labels.forEach((el) => el.classList.toggle('hidden', !collapsed));
+    }
+
+    function toggleNewPostMenu() {
+      const menu = document.getElementById('new-post-dropdown');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function updateSelectionUI() {
+      const checks = document.querySelectorAll('.row-check:checked');
+      const bar = document.getElementById('bulk-action-bar');
+      const countEl = document.getElementById('selected-count');
+      if (countEl) countEl.textContent = checks.length;
+      if (bar) bar.classList.toggle('hidden', checks.length === 0);
+    }
+
+    function toggleAllRows(master) {
+      document.querySelectorAll('.row-check').forEach((cb) => {
+        cb.checked = master.checked;
+      });
+      updateSelectionUI();
+    }
+
+    function switchView(mode) {
+      const tableWrap = document.getElementById('posts-table-view');
+      const gridWrap = document.getElementById('posts-grid-view');
+      const btnTable = document.getElementById('btn-view-table');
+      const btnGrid = document.getElementById('btn-view-grid');
+      if (!tableWrap || !gridWrap) return;
+      tableWrap.classList.toggle('hidden', mode !== 'table');
+      gridWrap.classList.toggle('hidden', mode !== 'grid');
+      if (btnTable && btnGrid) {
+        btnTable.classList.toggle('bg-light-surface-container-high', mode === 'table');
+        btnGrid.classList.toggle('bg-light-surface-container-high', mode === 'grid');
+      }
+    }
+
+    function selectTab(tabName) {
+      const tableWrap = document.getElementById('posts-table-view');
+      const gridWrap = document.getElementById('posts-grid-view');
+      const emptyWrap = document.getElementById('posts-empty-state');
+      const pagWrap = document.getElementById('posts-pagination');
+      const isTrash = tabName === 'trash';
+
+      if (emptyWrap) emptyWrap.classList.toggle('hidden', !isTrash);
+      if (tableWrap) tableWrap.classList.toggle('hidden', isTrash);
+      if (gridWrap) gridWrap.classList.add('hidden');
+      if (pagWrap) pagWrap.classList.toggle('hidden', isTrash);
+
+      document.querySelectorAll('.status-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-light-primary', active);
+        btn.classList.toggle('text-light-primary', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-light-on-surface-variant', !active);
+      });
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar Navigation -->
+    <aside id="admin-sidebar" data-collapsed="false" aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between py-4 px-3 transition-all duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+            <span class="sidebar-label font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Fix It &amp; Build</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Dashboard</span>
+          </a>
+          <a href="#posts" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Posts</span>
+          </a>
+          <a href="#new-post" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="pen-line" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">New post</span>
+          </a>
+          <a href="#ai-import" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="file-json" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">AI Import</span>
+          </a>
+          <a href="#smart-compose" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Smart Compose</span>
+          </a>
+          <a href="#media" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="image" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Media library</span>
+          </a>
+          <a href="#taxonomies" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="tags" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Categories &amp; Tags</span>
+          </a>
+          <a href="#ads" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Ads</span>
+          </a>
+          <a href="#advertisers" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="briefcase" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Advertisers</span>
+          </a>
+          <a href="#seo" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="search-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">SEO</span>
+          </a>
+          <a href="#social" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="share-2" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Social</span>
+          </a>
+          <a href="#newsletter" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="mail" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Newsletter</span>
+          </a>
+          <a href="#users" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Users</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.5"></i>
+            <span class="sidebar-label whitespace-nowrap">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="px-2 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-body-sm font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Samira Vance</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Managing Editor</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-6 py-3 flex items-center justify-between gap-4">
+        <button type="button" class="w-full max-w-md min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span class="flex items-center gap-2 font-body text-body-md">
+            <i data-lucide="search" class="w-4 h-4" stroke-width="1.5"></i>
+            <span>Search posts, media, campaigns…</span>
+          </span>
+          <kbd class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">Ctrl+K</kbd>
+        </button>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+            <i data-lucide="bell" class="w-4 h-4" stroke-width="1.5"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-accent"></span>
+          </button>
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden" stroke-width="1.5"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block" stroke-width="1.5"></i>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 flex flex-col gap-5 max-w-[1200px] w-full">
+
+        <!-- Page Header: Title + Post Count + New Post Button -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-baseline gap-3">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Posts</h1>
+            <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">583 posts</span>
+          </div>
+          <div class="relative">
+            <button type="button" onclick="toggleNewPostMenu()" class="min-h-10 px-4 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-2 hover:opacity-90">
+              <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i>
+              <span>New post</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            </button>
+            <div id="new-post-dropdown" class="hidden absolute right-0 mt-1.5 w-48 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-lg py-1 z-40">
+              <a href="#blank" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">Blank post</a>
+              <a href="#ai-json" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">From AI JSON</a>
+              <a href="#smart" class="px-3.5 py-2 flex items-center gap-2 font-body text-body-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">Smart Compose</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Tabs -->
+        <div role="tablist" aria-label="Post status filter" class="flex items-center gap-5 border-b border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
+          <button type="button" data-tab="all" onclick="selectTab(&#39;all&#39;)" class="status-tab py-2.5 border-b-2 border-light-primary text-light-primary font-label text-label-lg whitespace-nowrap">All <span class="font-mono text-mono-sm ml-1">583</span></button>
+          <button type="button" data-tab="published" onclick="selectTab(&#39;published&#39;)" class="status-tab py-2.5 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Published <span class="font-mono text-mono-sm ml-1">512</span></button>
+          <button type="button" data-tab="scheduled" onclick="selectTab(&#39;scheduled&#39;)" class="status-tab py-2.5 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Scheduled <span class="font-mono text-mono-sm ml-1">18</span></button>
+          <button type="button" data-tab="drafts" onclick="selectTab(&#39;drafts&#39;)" class="status-tab py-2.5 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Drafts <span class="font-mono text-mono-sm ml-1">41</span></button>
+          <button type="button" data-tab="review" onclick="selectTab(&#39;review&#39;)" class="status-tab py-2.5 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Needs review <span class="font-mono text-mono-sm ml-1">12</span></button>
+          <button type="button" data-tab="trash" onclick="selectTab(&#39;trash&#39;)" class="status-tab py-2.5 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Trash <span class="font-mono text-mono-sm ml-1">0</span></button>
+        </div>
+
+        <!-- Toolbar: Search, Filters, Sort, View Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative w-64">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant" stroke-width="1.5"></i>
+              <input type="search" aria-label="Search posts" placeholder="Filter by title or slug…" class="w-full min-h-10 pl-9 pr-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+            </div>
+            <select aria-label="Filter by category" class="min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+              <option>All categories</option>
+              <option>DIY &amp; Repairs</option>
+              <option>Home Improvement</option>
+              <option>Tech Fixes</option>
+              <option>Tools &amp; Reviews</option>
+              <option>Build Projects</option>
+            </select>
+            <select aria-label="Filter by author" class="min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+              <option>All authors</option>
+              <option>Samira Vance</option>
+              <option>Marcus Chen</option>
+              <option>Elena Rostova</option>
+              <option>Devon Brooks</option>
+            </select>
+            <select aria-label="Filter by date range" class="min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+              <option>Last 30 days</option>
+              <option>Last 90 days</option>
+              <option>All time</option>
+            </select>
+            <label class="min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center gap-2 font-body text-body-md cursor-pointer">
+              <input type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-accent">
+              <span>Has video</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select aria-label="Sort posts" class="min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+              <option>Newest first</option>
+              <option>Most viewed</option>
+              <option>Lowest SEO score</option>
+            </select>
+            <div class="inline-flex rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-0.5">
+              <button id="btn-view-table" type="button" onclick="switchView(&#39;table&#39;)" aria-label="Table view" class="w-9 h-9 rounded inline-flex items-center justify-center bg-light-surface-container-high dark:bg-dark-surface-container-high">
+                <i data-lucide="list" class="w-4 h-4" stroke-width="1.5"></i>
+              </button>
+              <button id="btn-view-grid" type="button" onclick="switchView(&#39;grid&#39;)" aria-label="Grid view" class="w-9 h-9 rounded inline-flex items-center justify-center">
+                <i data-lucide="layout-grid" class="w-4 h-4" stroke-width="1.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Action Bar (Visible when rows are selected) -->
+        <div id="bulk-action-bar" role="region" aria-label="Bulk actions" class="rounded-md bg-light-primary-container dark:bg-dark-primary-container border border-light-primary/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 font-body text-body-md text-light-on-primary-container dark:text-dark-on-primary-container">
+            <i data-lucide="check-square" class="w-4 h-4" stroke-width="1.5"></i>
+            <span><strong id="selected-count">2</strong> posts selected</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="min-h-9 px-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Publish</button>
+            <button type="button" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg">Change category</button>
+            <button type="button" class="min-h-9 px-3 rounded bg-cat-build-bg text-cat-build-text font-label text-label-lg">Delete</button>
+          </div>
+        </div>
+
+        <!-- Posts Table View -->
+        <div id="posts-table-view" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <th class="py-3 pl-4 pr-2 w-10"><input type="checkbox" aria-label="Select all posts" onclick="toggleAllRows(this)" class="rounded border-light-outline text-light-primary focus:ring-accent"></th>
+                <th class="py-3 px-3">Post</th>
+                <th class="py-3 px-3">Category</th>
+                <th class="py-3 px-3">Author</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-center">SEO</th>
+                <th class="py-3 px-3 text-right">Views</th>
+                <th class="py-3 px-3">Published</th>
+                <th class="py-3 pl-2 pr-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant font-body text-body-md">
+
+              <!-- Row 1 (Pre-selected) -->
+              <tr class="group hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <td class="py-3 pl-4 pr-2"><input type="checkbox" checked onchange="updateSelectionUI()" aria-label="Select post 1" class="row-check rounded border-light-outline text-light-primary focus:ring-accent"></td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Vintage brass lamp" class="w-14 h-10 rounded object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="min-w-0">
+                      <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Rewire a vintage brass table lamp</p>
+                      <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/diy-repairs/rewire-brass-lamp</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase whitespace-nowrap">DIY &amp; Repairs</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">Marcus Chen</td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Published</span></td>
+                <td class="py-3 px-3 text-center"><span class="inline-flex px-2 py-0.5 rounded bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">94</span></td>
+                <td class="py-3 px-3 text-right font-mono text-mono-sm tabular-nums">18,420</td>
+                <td class="py-3 px-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">Dec 06, 2026</td>
+                <td class="py-3 pl-2 pr-4 text-right">
+                  <div class="inline-flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button type="button" title="Edit" aria-label="Edit post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="pen-line" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Preview" aria-label="Preview post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Share to Facebook" aria-label="Share to Facebook" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Duplicate" aria-label="Duplicate post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="copy" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Delete" aria-label="Delete post" class="w-8 h-8 rounded inline-flex items-center justify-center text-error hover:bg-cat-build-bg"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2 (Pre-selected) -->
+              <tr class="group hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <td class="py-3 pl-4 pr-2"><input type="checkbox" checked onchange="updateSelectionUI()" aria-label="Select post 2" class="row-check rounded border-light-outline text-light-primary focus:ring-accent"></td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Cordless track saw" class="w-14 h-10 rounded object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="min-w-0">
+                      <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Six cordless track saws tested</p>
+                      <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/tools-reviews/cordless-track-saws</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-tools-bg text-cat-tools-text font-label text-label-sm uppercase whitespace-nowrap">Tools &amp; Reviews</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">Elena Rostova</td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Published</span></td>
+                <td class="py-3 px-3 text-center"><span class="inline-flex px-2 py-0.5 rounded bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">91</span></td>
+                <td class="py-3 px-3 text-right font-mono text-mono-sm tabular-nums">14,910</td>
+                <td class="py-3 px-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">Dec 04, 2026</td>
+                <td class="py-3 pl-2 pr-4 text-right">
+                  <div class="inline-flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button type="button" title="Edit" aria-label="Edit post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="pen-line" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Preview" aria-label="Preview post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Share to Facebook" aria-label="Share to Facebook" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Duplicate" aria-label="Duplicate post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="copy" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Delete" aria-label="Delete post" class="w-8 h-8 rounded inline-flex items-center justify-center text-error hover:bg-cat-build-bg"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: Needs review + Amber SEO -->
+              <tr class="group hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <td class="py-3 pl-4 pr-2"><input type="checkbox" onchange="updateSelectionUI()" aria-label="Select post 3" class="row-check rounded border-light-outline text-light-primary focus:ring-accent"></td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyHaLWRyJTsQEWYSrwuRxSBUQz1_eCMt54xVaz9YXqNNpkE2mmYQjZUlRcRxKNL70duprZz8R3vj36c6ONkcYpfkQ3p5CEi6h-5aJREYpZtHV3Dlrwrdc8IryZ9W71S4Xmn75LA30HILj-engrvEF_PVzv_agi89EZn83s6DTBMuhseNLHhlKm2OZcx4ZGwMMvWG5lBxoIIShJEeqg4aLvvNJmi6WGco3dz11-TmHTLHsnYB4BQA6OPI8" alt="Router table dust port" class="w-14 h-10 rounded object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="min-w-0">
+                      <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Router table dust port jig</p>
+                      <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/build-projects/router-dust-jig</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-build-bg text-cat-build-text font-label text-label-sm uppercase whitespace-nowrap">Build Projects</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">Samira Vance</td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase whitespace-nowrap">Needs review</span></td>
+                <td class="py-3 px-3 text-center"><span class="inline-flex px-2 py-0.5 rounded bg-cat-diy-bg text-cat-diy-text font-mono text-mono-sm tabular-nums">72</span></td>
+                <td class="py-3 px-3 text-right font-mono text-mono-sm tabular-nums">—</td>
+                <td class="py-3 px-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">Pending</td>
+                <td class="py-3 pl-2 pr-4 text-right">
+                  <div class="inline-flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button type="button" title="Edit" aria-label="Edit post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="pen-line" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Preview" aria-label="Preview post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Share to Facebook" aria-label="Share to Facebook" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Duplicate" aria-label="Duplicate post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="copy" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Delete" aria-label="Delete post" class="w-8 h-8 rounded inline-flex items-center justify-center text-error hover:bg-cat-build-bg"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: Draft + Red SEO -->
+              <tr class="group hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <td class="py-3 pl-4 pr-2"><input type="checkbox" onchange="updateSelectionUI()" aria-label="Select post 4" class="row-check rounded border-light-outline text-light-primary focus:ring-accent"></td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrC35ISa99hxzFkK-PhOBPx--ghwTGaPj5-rz0cj7Z8yhnN6W0ZNH4ulnGfnqyO9GjM6UfKX6y_8rVdP4JTOIbiBJcGQVvVE7jERepHy79EYDwKuan8zf5LNcO2ndx_O5fOrdFA4FaZkHqDZBe27JgcE8JqhdE5jYSHf5r8nM5juNKVKrKD3V4qok41I8gSudnyBjLMsRY8Z3pd2kzLBl5fKuQwPbSSZ0YUdkDqibULGw1iigYCHiw" alt="Laptop thermal repaste" class="w-14 h-10 rounded object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="min-w-0">
+                      <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">PEX-A vs copper manifold cost</p>
+                      <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/home-improvement/pex-vs-copper</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase whitespace-nowrap">Home</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">Devon Brooks</td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-guides-bg text-cat-guides-text font-label text-label-sm uppercase">Draft</span></td>
+                <td class="py-3 px-3 text-center"><span class="inline-flex px-2 py-0.5 rounded bg-cat-build-bg text-cat-build-text font-mono text-mono-sm tabular-nums">48</span></td>
+                <td class="py-3 px-3 text-right font-mono text-mono-sm tabular-nums">—</td>
+                <td class="py-3 px-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">Dec 12, 2026</td>
+                <td class="py-3 pl-2 pr-4 text-right">
+                  <div class="inline-flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button type="button" title="Edit" aria-label="Edit post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="pen-line" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Preview" aria-label="Preview post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Share to Facebook" aria-label="Share to Facebook" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Duplicate" aria-label="Duplicate post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="copy" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Delete" aria-label="Delete post" class="w-8 h-8 rounded inline-flex items-center justify-center text-error hover:bg-cat-build-bg"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5: Scheduled -->
+              <tr class="group hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <td class="py-3 pl-4 pr-2"><input type="checkbox" onchange="updateSelectionUI()" aria-label="Select post 5" class="row-check rounded border-light-outline text-light-primary focus:ring-accent"></td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrARF3x848F98obiIKSoP-H60n4lU4anQElvhVUzuT1g956aDyvAviwqDuSkFvJZooXzMBSUE0b9ELP16f-j4qknCrv_dLBX247eaNLafJP5-mSzLGLdUrk_PLvrUuAA5doukitrjBB_kiF_k787CLwmKjFO-TegvRfHgTwEdOkN63P22PO3qA-Z9AvT26YV6VqB5pJEst2Iz19L_ZXGmT-_yV9_HZu7j-HkEP9ajizmflgJcmPOrEPELhw4" alt="Oak floorboards" class="w-14 h-10 rounded object-cover shrink-0 border border-light-outline-variant dark:border-dark-outline-variant">
+                    <div class="min-w-0">
+                      <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Silence squeaky oak floors</p>
+                      <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">/home-improvement/squeaky-oak-floors</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase whitespace-nowrap">Home</span></td>
+                <td class="py-3 px-3 whitespace-nowrap">Samira Vance</td>
+                <td class="py-3 px-3"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-cat-tech-bg text-cat-tech-text font-label text-label-sm uppercase">Scheduled</span></td>
+                <td class="py-3 px-3 text-center"><span class="inline-flex px-2 py-0.5 rounded bg-cat-home-bg text-cat-home-text font-mono text-mono-sm tabular-nums">89</span></td>
+                <td class="py-3 px-3 text-right font-mono text-mono-sm tabular-nums">—</td>
+                <td class="py-3 px-3 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">Dec 14, 2026</td>
+                <td class="py-3 pl-2 pr-4 text-right">
+                  <div class="inline-flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button type="button" title="Edit" aria-label="Edit post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="pen-line" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Preview" aria-label="Preview post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Share to Facebook" aria-label="Share to Facebook" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Duplicate" aria-label="Duplicate post" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="copy" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button type="button" title="Delete" aria-label="Delete post" class="w-8 h-8 rounded inline-flex items-center justify-center text-error hover:bg-cat-build-bg"><i data-lucide="trash-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                  </div>
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Grid View (Hidden until toggled) -->
+        <div id="posts-grid-view" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden p-4 flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Vintage brass lamp" class="w-full aspect-[16/9] object-cover rounded">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs</span>
+              <span class="px-2 py-0.5 rounded bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">SEO 94</span>
+            </div>
+            <h3 class="font-title text-title-md">Rewire a vintage brass table lamp</h3>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">18,420 views · Dec 06</p>
+          </article>
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden p-4 flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Track saw" class="w-full aspect-[16/9] object-cover rounded">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-cat-tools-bg text-cat-tools-text font-label text-label-sm uppercase">Tools</span>
+              <span class="px-2 py-0.5 rounded bg-cat-home-bg text-cat-home-text font-mono text-mono-sm">SEO 91</span>
+            </div>
+            <h3 class="font-title text-title-md">Six cordless track saws tested</h3>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">14,910 views · Dec 04</p>
+          </article>
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden p-4 flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyHaLWRyJTsQEWYSrwuRxSBUQz1_eCMt54xVaz9YXqNNpkE2mmYQjZUlRcRxKNL70duprZz8R3vj36c6ONkcYpfkQ3p5CEi6h-5aJREYpZtHV3Dlrwrdc8IryZ9W71S4Xmn75LA30HILj-engrvEF_PVzv_agi89EZn83s6DTBMuhseNLHhlKm2OZcx4ZGwMMvWG5lBxoIIShJEeqg4aLvvNJmi6WGco3dz11-TmHTLHsnYB4BQA6OPI8" alt="Router jig" class="w-full aspect-[16/9] object-cover rounded">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-cat-build-bg text-cat-build-text font-label text-label-sm uppercase">Build</span>
+              <span class="px-2 py-0.5 rounded bg-cat-diy-bg text-cat-diy-text font-mono text-mono-sm">SEO 72</span>
+            </div>
+            <h3 class="font-title text-title-md">Router table dust port jig</h3>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">Needs review</p>
+          </article>
+        </div>
+
+        <!-- Empty State (Shown on Trash tab) -->
+        <div id="posts-empty-state" class="hidden bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-12 flex flex-col items-center text-center gap-4">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD0O9G-sJa6nmv_yl0VAn-v4bEVihqmSst-QU4j4pXPudPB0hQ3WqYI_j0hwFxs_RDyRFMvNZ6BelI60tyLJ1G3BKd6e52eFF_k1EWmx46PsEFecOaCp7dYgx3gBgmd18QV8S27X0bGvdN8PZOIjKwYXQZEXKzdA2sZOlvVrEYjVF_KtRn--uu4jfo1XVMO1EPiBfWUD3OvTp7Wh7CwcrRrtUH150BZnSQcDxNv8SADXjF0RFtBUvAywuE" alt="Clean workshop bench" class="w-36 h-36 rounded-lg object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-col gap-1 max-w-sm">
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Nothing in Trash</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Deleted posts stay here for 30 days before permanent removal.</p>
+          </div>
+          <button type="button" onclick="selectTab(&#39;all&#39;)" class="min-h-10 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Back to all posts</button>
+        </div>
+
+        <!-- Pagination -->
+        <div id="posts-pagination" class="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Showing 1–5 of 583 posts</span>
+          <nav aria-label="Posts pagination" class="flex items-center gap-1.5">
+            <button type="button" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container inline-flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+            <button type="button" aria-current="page" class="w-9 h-9 rounded bg-light-primary text-light-on-primary font-mono text-mono-sm">1</button>
+            <button type="button" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm">2</button>
+            <button type="button" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm">3</button>
+            <span class="px-1 font-mono text-mono-sm text-light-on-surface-variant">…</span>
+            <button type="button" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-mono text-mono-sm">117</button>
+            <button type="button" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container inline-flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4" stroke-width="1.5"></i></button>
+          </nav>
+        </div>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

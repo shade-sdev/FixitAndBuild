@@ -1,0 +1,255 @@
+@if (hasAffiliateLinks()) {
+  <p class="flex items-start gap-2 rounded-md border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm text-body-sm text-on-surface-variant">
+    <app-icon name="info" class="mt-0.5 size-4 shrink-0" />
+    <span>This post contains affiliate links. If you buy through them we may earn a small commission, at no extra cost to you. It never changes what we recommend.</span>
+  </p>
+}
+@for (item of items(); track $index) {
+  @let b = item.block;
+  @if ($index === tocIndex()) {
+    <app-table-of-contents [entries]="toc()" />
+  }
+  @switch (b.type) {
+    @case ('paragraph') {
+      <p
+        class="text-pretty"
+        [class.drop-cap]="b.dropCap"
+      ><app-inline-text [text]="b.text" /></p>
+    }
+
+    @case ('heading') {
+      @if (b.level === 2) {
+        <h2 [id]="b.id" class="group flex scroll-mt-28 items-center gap-2 pt-2 font-headline text-headline-md">
+          {{ b.text }}
+          <a [href]="'#' + b.id" class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 text-primary" [attr.aria-label]="'Link to section: ' + b.text">
+            <app-icon name="link" class="size-4" />
+          </a>
+        </h2>
+      } @else {
+        <h3 [id]="b.id" class="group flex scroll-mt-28 items-center gap-2 font-headline text-headline-sm">
+          {{ b.text }}
+          <a [href]="'#' + b.id" class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 text-primary" [attr.aria-label]="'Link to section: ' + b.text">
+            <app-icon name="link" class="size-4" />
+          </a>
+        </h3>
+      }
+    }
+
+    @case ('image') {
+      <figure class="flex flex-col gap-gutter-xs" [class]="b.layout === 'wide' ? 'lg:-mx-16' : ''">
+        <div class="relative aspect-video overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
+          <img [ngSrc]="b.image.src" [style.object-position]="b.image | objectPosition" [alt]="b.image.alt" fill [sizes]="b.layout === 'wide' ? '(min-width: 1280px) 60vw, 100vw' : '(min-width: 1280px) 50vw, 100vw'" class="object-cover" />
+        </div>
+        @if (b.image.caption || b.image.credit) {
+          <figcaption class="flex flex-wrap justify-between gap-gutter-sm text-body-sm text-on-surface-variant">
+            <span>{{ b.image.caption }}</span>
+            @if (b.image.credit) {
+              <span class="font-mono text-mono-sm">Photo: {{ b.image.credit }}</span>
+            }
+          </figcaption>
+        }
+      </figure>
+    }
+
+    @case ('gallery') {
+      <app-gallery-block [block]="b" />
+    }
+
+    @case ('video') {
+      <app-video-block [block]="b" />
+    }
+
+    @case ('quote') {
+      <figure class="my-2 border-l-4 border-accent py-2 pl-gutter-lg">
+        <blockquote class="font-headline text-headline-md italic">“{{ b.text }}”</blockquote>
+        @if (b.cite) {
+          <figcaption class="mt-2 text-body-md text-on-surface-variant">— {{ b.cite }}</figcaption>
+        }
+      </figure>
+    }
+
+    @case ('callout') {
+      <app-callout-block [block]="b" />
+    }
+
+    @case ('list') {
+      <div class="text-body-lg">
+        @if (b.title) {
+          <p role="heading" [attr.aria-level]="item.level" class="mb-2 text-title-lg">{{ b.title }}</p>
+        }
+        @if (b.style === 'numbered') {
+          <ol class="flex list-decimal flex-col gap-1.5 pl-6 marker:font-mono marker:text-primary">
+            @for (li of b.items; track $index) {
+              <li><app-inline-text [text]="li" /></li>
+            }
+          </ol>
+        } @else {
+          <ul class="flex list-disc flex-col gap-1.5 pl-6 marker:text-primary">
+            @for (li of b.items; track $index) {
+              <li><app-inline-text [text]="li" /></li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    @case ('keyTakeaways') {
+      <section class="card flex flex-col gap-gutter-sm p-gutter-lg" aria-labelledby="key-takeaways">
+        <h2 id="key-takeaways" class="font-headline text-headline-sm">{{ b.title ?? 'Key takeaways' }}</h2>
+        <ul class="flex flex-col gap-gutter-xs text-body-lg text-on-surface-variant">
+          @for (li of b.items; track $index) {
+            <li class="flex items-start gap-2">
+              <app-icon name="circle-check" class="mt-1 size-5 text-success" />
+              <span><app-inline-text [text]="li" /></span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @case ('checklist') {
+      <section class="card flex flex-col gap-gutter-sm p-gutter-lg">
+        <p role="heading" [attr.aria-level]="item.level" class="font-headline text-headline-sm">{{ b.title }}</p>
+        <ul class="grid grid-cols-1 gap-gutter-sm text-body-lg text-on-surface-variant sm:grid-cols-2">
+          @for (li of b.items; track $index) {
+            <li class="flex items-start gap-2">
+              <app-icon name="check" class="mt-1.5 size-4 text-success" />
+              <span><app-inline-text [text]="li" /></span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @case ('steps') {
+      <section id="steps" class="flex scroll-mt-28 flex-col gap-gutter-md">
+        @if (b.title) {
+          <h2 class="font-headline text-headline-md">{{ b.title }}</h2>
+        }
+        <ol class="flex flex-col gap-gutter-md">
+          @for (step of b.steps; track $index; let i = $index) {
+            <li class="card flex flex-col gap-gutter-sm p-gutter-md">
+              <span class="font-mono text-mono-sm text-primary uppercase">Step {{ i + 1 < 10 ? '0' : '' }}{{ i + 1 }}</span>
+              <h3 class="font-headline text-headline-sm">{{ step.title }}</h3>
+              <p class="text-body-lg text-on-surface-variant"><app-inline-text [text]="step.text" /></p>
+              @if (step.image) {
+                <div class="relative aspect-video overflow-hidden rounded-md">
+                  <img [ngSrc]="step.image.src" [style.object-position]="step.image | objectPosition" [alt]="step.image.alt" fill sizes="(min-width: 1280px) 50vw, 100vw" class="object-cover" />
+                </div>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @case ('table') {
+      <section class="flex flex-col gap-gutter-sm">
+        @if (b.title) {
+          <p role="heading" [attr.aria-level]="item.level" class="font-headline text-headline-sm">{{ b.title }}</p>
+        }
+        <div class="w-full relative overflow-x-auto rounded-md border border-outline-variant bg-surface-container" tabindex="0" role="region" [attr.aria-label]="b.title ?? 'Comparison table'">
+          <table class="w-full border-collapse text-left text-body-md">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                @for (h of b.headers; track $index) {
+                  <th scope="col" class="px-4 py-2.5 label-caps">{{ h }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              @for (row of b.rows; track $index) {
+                <tr class="odd:bg-surface-container-low/50">
+                  @for (cell of row; track $index; let first = $first) {
+                    @if (first) {
+                      <th scope="row" class="px-4 py-2.5 font-medium">{{ cell }}</th>
+                    } @else {
+                      <td class="px-4 py-2.5">{{ cell }}</td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @case ('prosCons') {
+      <div class="grid grid-cols-1 gap-gutter-md text-body-md sm:grid-cols-2">
+        <section class="card p-gutter-md">
+          <p role="heading" [attr.aria-level]="item.level" class="mb-2 flex items-center gap-2 text-title-lg text-success"><app-icon name="circle-check" class="size-5" />{{ b.prosTitle ?? 'Pros' }}</p>
+          <ul class="flex flex-col gap-1 text-on-surface-variant">
+            @for (li of b.pros; track $index) {
+              <li class="flex gap-2"><span aria-hidden="true">+</span>{{ li }}</li>
+            }
+          </ul>
+        </section>
+        <section class="card p-gutter-md">
+          <p role="heading" [attr.aria-level]="item.level" class="mb-2 flex items-center gap-2 text-title-lg text-error"><app-icon name="circle-x" class="size-5" />{{ b.consTitle ?? 'Cons' }}</p>
+          <ul class="flex flex-col gap-1 text-on-surface-variant">
+            @for (li of b.cons; track $index) {
+              <li class="flex gap-2"><span aria-hidden="true">−</span>{{ li }}</li>
+            }
+          </ul>
+        </section>
+      </div>
+    }
+
+    @case ('code') {
+      <app-code-block [block]="b" />
+    }
+
+    @case ('product') {
+      <aside class="card flex flex-col items-center gap-gutter-md p-gutter-md sm:flex-row" [attr.aria-label]="'Recommended: ' + b.name">
+        @if (b.image) {
+          <img [ngSrc]="b.image.src" [style.object-position]="b.image | objectPosition" [alt]="b.image.alt" width="112" height="112" class="size-28 shrink-0 rounded-md object-cover" />
+        }
+        <div class="flex flex-1 flex-col gap-1">
+          @if (b.label) {
+            <span class="label-caps text-primary">{{ b.label }}</span>
+          }
+          <p role="heading" [attr.aria-level]="item.level" class="font-headline text-title-lg">{{ b.name }}</p>
+          <div class="flex items-center gap-1 text-accent">
+            @if (b.rating) {
+              <span class="flex" role="img" [attr.aria-label]="'Rated ' + b.rating + ' out of 5'">
+                @for (on of stars(b.rating); track $index) {
+                  <app-icon name="star" class="size-4" [class]="on ? '[&_svg]:fill-current' : ''" />
+                }
+              </span>
+            }
+            @if (b.price) {
+              <span class="ml-1 font-mono text-mono-sm text-on-surface-variant">{{ b.price }}@if (b.store) {<span class="font-sans"> at {{ b.store }}</span>}</span>
+            } @else if (b.store) {
+              <span class="ml-1 text-body-sm text-on-surface-variant">at {{ b.store }}</span>
+            }
+          </div>
+        </div>
+        <a [href]="b.url" target="_blank" rel="sponsored noopener" class="btn-primary">{{ b.cta ?? (b.store ? 'Check price at ' + b.store : 'Check price') }}<span class="sr-only"> (opens in a new tab)</span></a>
+      </aside>
+    }
+
+    @case ('faq') {
+      <section id="faq" class="flex scroll-mt-28 flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md">{{ b.title ?? 'Frequently asked questions' }}</h2>
+        @for (q of b.items; track $index) {
+          <details class="card group p-gutter-md">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-gutter-sm text-title-lg [&::-webkit-details-marker]:hidden">
+              {{ q.question }}
+              <app-icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180" />
+            </summary>
+            <p class="mt-2 text-body-lg text-on-surface-variant"><app-inline-text [text]="q.answer" /></p>
+          </details>
+        }
+      </section>
+    }
+
+    @case ('divider') {
+      <hr class="my-gutter-md border-outline-variant" />
+    }
+
+    @case ('ad') {
+      <app-ad-slot format="in-article" [position]="item.adPosition" class="my-gutter-sm" />
+    }
+  }
+}

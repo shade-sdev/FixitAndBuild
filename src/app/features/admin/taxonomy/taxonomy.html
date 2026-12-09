@@ -1,0 +1,191 @@
+<div class="flex flex-col gap-gutter-xl">
+  <h1 class="font-headline text-headline-lg">Categories &amp; tags</h1>
+
+  <!-- Categories -->
+  <section class="flex flex-col gap-gutter-md" aria-labelledby="cat-title">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h2 id="cat-title" class="text-title-lg">Categories</h2>
+        <p class="text-body-sm text-on-surface-variant">The order here is the order of the site’s menu.</p>
+      </div>
+      <button id="cat-new" type="button" class="btn-primary btn-sm" (click)="newCategory()"><app-icon name="plus" class="size-4" />Add category</button>
+    </div>
+
+    @if (editing() !== null) {
+      <div class="admin-panel p-gutter-md" role="group" aria-labelledby="cat-form-title">
+        <h3 id="cat-form-title" class="mb-gutter-md text-title-md">{{ editing() ? 'Edit category' : 'New category' }}</h3>
+        @if (categoryError(); as e) {
+          <p id="cat-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+        }
+        <form #formEl [formRoot]="catForm" (submit)="focusFirstError()" class="grid grid-cols-1 gap-gutter-md md:grid-cols-2" novalidate>
+          <div>
+            <label for="cat-name" class="field-label">Name</label>
+            <input id="cat-name" class="input" [formField]="catForm.name" [attr.aria-invalid]="!!error(catForm.name)" (input)="nameChanged()" [attr.aria-describedby]="error(catForm.name) ? 'cat-name-error' : null" />
+            @if (error(catForm.name); as e) {
+              <p id="cat-name-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div>
+            <label for="cat-slug" class="field-label">URL slug</label>
+            <input id="cat-slug" class="input font-mono" [formField]="catForm.slug" [attr.aria-invalid]="!!error(catForm.slug)" (input)="slugEdited()" [attr.aria-describedby]="error(catForm.slug) ? 'cat-slug-hint cat-slug-error' : 'cat-slug-hint'" />
+            <p id="cat-slug-hint" class="field-hint">/category/{{ model().slug || '…' }}</p>
+            @if (error(catForm.slug); as e) {
+              <p id="cat-slug-error" class="field-error">{{ e }}</p>
+            }
+          </div>
+          <div class="md:col-span-2">
+            <label for="cat-description" class="field-label">Description</label>
+            <textarea id="cat-description" class="input" [formField]="catForm.description" [attr.aria-invalid]="!!error(catForm.description)" aria-describedby="cat-description-hint"></textarea>
+            <p id="cat-description-hint" class="field-hint">Shown at the top of the category page and used as its search description.</p>
+          </div>
+          <div>
+            <label for="cat-tone" class="field-label">Colour</label>
+            <select id="cat-tone" class="input" [value]="model().tone" (change)="setTone($event)">
+              @for (t of tones; track t.value) {
+                <option [value]="t.value">{{ t.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <p class="field-label">Cover image <span class="font-normal text-on-surface-variant">(optional)</span></p>
+            <app-image-field id="cat-cover" [(image)]="cover" [withCaption]="false" emptyLabel="Choose a cover image" />
+          </div>
+          <div class="flex gap-2 md:col-span-2">
+            <button type="submit" class="btn-primary btn-sm" [disabled]="catForm().submitting()">{{ editing() ? 'Save category' : 'Add category' }}</button>
+            <button type="button" class="btn-outline btn-sm" (click)="closeCategory()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <div class="admin-panel">
+      @if (categoriesLoading()) {
+        <p class="p-gutter-md text-on-surface-variant" role="status">Loading categories…</p>
+      } @else {
+        <ol>
+          @for (c of categories(); track c.id; let i = $index, first = $first, last = $last) {
+            <li class="flex items-center gap-gutter-sm border-b border-outline-variant px-gutter-md py-2 last:border-0">
+              @if (c.cover?.src) {
+                <img [src]="c.cover!.src" alt="" class="size-10 shrink-0 rounded object-cover" />
+              } @else {
+                <span class="size-10 shrink-0 rounded bg-surface-container-high" aria-hidden="true"></span>
+              }
+              <div class="min-w-0 flex-1">
+                <p class="font-medium">{{ c.name }}</p>
+                <p class="truncate text-body-sm text-on-surface-variant">/category/{{ c.slug }} · {{ c.posts }} post{{ c.posts === 1 ? '' : 's' }}</p>
+              </div>
+              <div class="flex shrink-0 gap-0.5">
+                <button [id]="'cat-' + c.id + '-up'" type="button" class="icon-btn size-9" [disabled]="first || busy()" (click)="move(i, -1)"><app-icon name="arrow-up" class="size-4" [label]="'Move ' + c.name + ' up'" /></button>
+                <button [id]="'cat-' + c.id + '-down'" type="button" class="icon-btn size-9" [disabled]="last || busy()" (click)="move(i, 1)"><app-icon name="arrow-down" class="size-4" [label]="'Move ' + c.name + ' down'" /></button>
+                <button [id]="'cat-edit-' + c.id" type="button" class="icon-btn size-9" (click)="editCategory(c)"><app-icon name="pencil" class="size-4" [label]="'Edit ' + c.name" /></button>
+                <button
+                  type="button"
+                  class="icon-btn size-9 text-error"
+                  [disabled]="busy() || c.posts > 0"
+                  [attr.title]="c.posts > 0 ? 'Move its posts to another category first' : null"
+                  (click)="deleteCategory(c)"
+                >
+                  <app-icon name="trash" class="size-4" [label]="c.posts > 0 ? 'Can’t delete ' + c.name + ': it has posts' : 'Delete ' + c.name" />
+                </button>
+              </div>
+            </li>
+          } @empty {
+            <li class="p-gutter-md text-on-surface-variant">No categories yet.</li>
+          }
+        </ol>
+      }
+    </div>
+  </section>
+
+  <!-- Tags -->
+  <section class="flex flex-col gap-gutter-md" aria-labelledby="tags-title">
+    <div>
+      <h2 id="tags-title" class="text-title-lg">Tags</h2>
+      <p class="text-body-sm text-on-surface-variant">Tags are also created from the post editor. Merge duplicates to keep tag pages useful.</p>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-gutter-sm">
+      <form class="flex items-end gap-2" (submit)="addTag($event)">
+        <div>
+          <label for="tag-new" class="field-label">New tag</label>
+          <input id="tag-new" class="input" maxlength="60" [value]="newTag()" (input)="newTag.set(value($event))" />
+        </div>
+        <button type="submit" class="btn-outline btn-sm min-h-10" [disabled]="busy() || !newTag().trim()">Add</button>
+      </form>
+      <div class="ml-auto">
+        <label for="tag-search" class="field-label">Find a tag</label>
+        <input id="tag-search" type="search" class="input" [value]="tagQuery()" (input)="tagQuery.set(value($event))" />
+      </div>
+    </div>
+
+    @if (selectedTags().length) {
+      <div class="admin-panel flex flex-wrap items-center gap-gutter-sm p-gutter-sm" role="group" aria-label="Selected tags">
+        <p class="text-body-md font-medium" aria-live="polite">{{ selectedTags().length }} selected</p>
+        @if (selectedTags().length > 1) {
+          <label for="merge-into" class="text-body-md">Merge into</label>
+          <select id="merge-into" class="input w-auto" [value]="mergeInto()" (change)="mergeInto.set(value($event))">
+            @for (t of selectedTags(); track t.id) {
+              <option [value]="t.id">{{ t.name }}</option>
+            }
+          </select>
+          <button type="button" class="btn-outline btn-sm" [disabled]="busy()" (click)="merge()"><app-icon name="git-merge" class="size-4" />Merge</button>
+        }
+        <button type="button" class="btn-danger btn-sm ml-auto" [disabled]="busy()" (click)="deleteSelected()"><app-icon name="trash" class="size-4" />Delete</button>
+      </div>
+    }
+
+    <div class="admin-panel relative overflow-x-auto" role="region" aria-label="Tags table" tabindex="0">
+      @if (tagsLoading()) {
+        <p class="p-gutter-md text-on-surface-variant" role="status">Loading tags…</p>
+      } @else {
+        <table class="w-full min-w-[480px] text-left text-body-md">
+          <thead class="border-b border-outline-variant text-body-sm text-on-surface-variant">
+            <tr>
+              <th scope="col" class="w-12 px-gutter-md py-2">
+                <input type="checkbox" class="size-4 accent-primary" aria-label="Select all shown tags" [checked]="allVisibleSelected()" (change)="toggleAll(checked($event))" />
+              </th>
+              <th scope="col" class="px-gutter-md py-2 font-medium">Tag</th>
+              <th scope="col" class="px-gutter-md py-2 text-right font-medium">Posts</th>
+              <th scope="col" class="px-gutter-md py-2"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of visibleTags(); track t.id) {
+              <tr class="border-b border-outline-variant last:border-0">
+                <td class="px-gutter-md py-2">
+                  <input type="checkbox" class="size-4 accent-primary" [attr.aria-label]="'Select ' + t.name" [checked]="selected().has(t.id)" (change)="toggle(t.id, checked($event))" />
+                </td>
+                <td class="px-gutter-md py-2">
+                  @if (renaming() === t.id) {
+                    <label [for]="'tag-rename-' + t.id" class="sr-only">New name for {{ t.name }}</label>
+                    <input
+                      #renameInput
+                      [id]="'tag-rename-' + t.id"
+                      class="input min-h-9"
+                      maxlength="60"
+                      [value]="t.name"
+                      (keydown.enter)="rename(t, renameInput.value)"
+                      (keydown.escape)="cancelRename(t)"
+                      (blur)="renaming() === t.id && rename(t, renameInput.value)"
+                    />
+                  } @else {
+                    <span class="font-medium">{{ t.name }}</span>
+                    <span class="ml-2 font-mono text-mono-sm text-on-surface-variant">{{ t.slug }}</span>
+                  }
+                </td>
+                <td class="px-gutter-md py-2 text-right tabular-nums">{{ t.posts }}</td>
+                <td class="px-gutter-md py-2 text-right">
+                  <button [id]="'tag-' + t.id + '-rename'" type="button" class="icon-btn size-9" [disabled]="busy()" (click)="startRename(t)"><app-icon name="pencil" class="size-4" [label]="'Rename ' + t.name" /></button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="p-gutter-md text-on-surface-variant">{{ tagQuery() ? 'No tag matches “' + tagQuery() + '”.' : 'No tags yet.' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>
+</div>

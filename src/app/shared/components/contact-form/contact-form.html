@@ -1,0 +1,91 @@
+@if (sent()) {
+  <div role="status" class="flex flex-col items-start gap-gutter-sm rounded-lg border border-outline-variant bg-surface-container-low p-gutter-lg">
+    <app-icon name="circle-check" class="size-8 text-success" />
+    <h2 id="contact-sent" tabindex="-1" class="font-headline text-headline-sm outline-none">Message sent</h2>
+    <p class="text-body-md text-on-surface-variant">Thanks for writing. An editor will reply to {{ model().email }}, usually within two working days.</p>
+  </div>
+} @else {
+  <form #formEl [formRoot]="contact" (submit)="focusFirstError()" class="flex flex-col gap-gutter-md rounded-lg border border-outline-variant bg-surface-container-low p-gutter-lg">
+    <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+      @let nameError = error(contact.name);
+      <div class="flex flex-col gap-1">
+        <label for="contact-name" class="text-body-sm font-medium">Name</label>
+        <input
+          id="contact-name"
+          autocomplete="name"
+          class="text-field"
+          [formField]="contact.name"
+          [attr.aria-invalid]="nameError ? 'true' : null"
+          [attr.aria-describedby]="nameError ? 'contact-name-error' : null"
+        />
+        @if (nameError) {
+          <p id="contact-name-error" class="text-body-sm text-error">{{ nameError }}</p>
+        }
+      </div>
+
+      @let emailError = error(contact.email);
+      <div class="flex flex-col gap-1">
+        <label for="contact-email" class="text-body-sm font-medium">Email</label>
+        <input
+          id="contact-email"
+          type="email"
+          autocomplete="email"
+          class="text-field"
+          [formField]="contact.email"
+          [attr.aria-invalid]="emailError ? 'true' : null"
+          [attr.aria-describedby]="emailError ? 'contact-email-error' : null"
+        />
+        @if (emailError) {
+          <p id="contact-email-error" class="text-body-sm text-error">{{ emailError }}</p>
+        }
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-gutter-md" [class]="showCompany() ? 'sm:grid-cols-2' : ''">
+      <div class="flex flex-col gap-1">
+        <label for="contact-topic" class="text-body-sm font-medium">Subject</label>
+        <select id="contact-topic" class="text-field" [formField]="contact.topic">
+          @for (t of topics; track t.value) {
+            <option [value]="t.value">{{ t.label }}</option>
+          }
+        </select>
+      </div>
+      @if (showCompany()) {
+        <div class="flex flex-col gap-1">
+          <label for="contact-company" class="text-body-sm font-medium">Company <span class="font-normal text-on-surface-variant">(optional)</span></label>
+          <input id="contact-company" autocomplete="organization" class="text-field" [formField]="contact.company" />
+        </div>
+      }
+    </div>
+
+    @let messageError = error(contact.message);
+    <div class="flex flex-col gap-1">
+      <label for="contact-message" class="text-body-sm font-medium">Message</label>
+      <textarea
+        id="contact-message"
+        rows="6"
+        class="text-field min-h-36 rounded-lg! py-3"
+        [formField]="contact.message"
+        [attr.aria-invalid]="messageError ? 'true' : null"
+        [attr.aria-describedby]="messageError ? 'contact-message-error' : null"
+      ></textarea>
+      @if (messageError) {
+        <p id="contact-message-error" class="text-body-sm text-error">{{ messageError }}</p>
+      }
+    </div>
+
+    <!-- Honeypot: hidden from people and screen readers; bots fill it in and get silently dropped. -->
+    <div class="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">
+      <label for="contact-website">Leave this field empty</label>
+      <input id="contact-website" tabindex="-1" autocomplete="off" [formField]="contact.website" />
+    </div>
+
+    @if (serverError(); as message) {
+      <p role="alert" class="text-body-md text-error">{{ message }}</p>
+    }
+
+    <button type="submit" class="btn-primary self-start" [disabled]="contact().submitting()">
+      {{ contact().submitting() ? 'Sending…' : submitText() }}
+    </button>
+  </form>
+}

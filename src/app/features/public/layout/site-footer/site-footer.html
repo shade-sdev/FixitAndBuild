@@ -1,0 +1,46 @@
+<div class="page-container grid grid-cols-1 gap-gutter-xl py-section md:grid-cols-12">
+  <div class="flex flex-col gap-gutter-md md:col-span-4">
+    <app-brand-mark size="md" />
+    <p class="max-w-xs text-body-md text-on-surface-variant">{{ site().tagline }}</p>
+    <ul class="flex flex-wrap items-center gap-1" aria-label="Follow us">
+      @for (s of social(); track s.network) {
+        <li>
+          <a [href]="s.url" target="_blank" rel="noopener" class="icon-btn text-on-surface-variant hover:text-primary" [attr.aria-label]="s.label">
+            <app-icon [name]="s.icon" class="size-4" />
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <nav class="flex flex-col gap-gutter-sm md:col-span-2" aria-labelledby="footer-categories">
+    <h2 id="footer-categories" class="label-caps">Browse categories</h2>
+    <ul class="flex flex-col text-body-md text-on-surface-variant">
+      @for (cat of categories(); track cat.slug) {
+        <li><a [routerLink]="['/category', cat.slug]" class="inline-flex min-h-8 items-center hover:text-primary">{{ cat.name }}</a></li>
+      }
+    </ul>
+  </nav>
+
+  <nav class="flex flex-col gap-gutter-sm md:col-span-2" aria-labelledby="footer-company">
+    <h2 id="footer-company" class="label-caps">Company</h2>
+    <ul class="flex flex-col text-body-md text-on-surface-variant">
+      @for (page of pages; track page.link) {
+        <li><a [routerLink]="page.link" class="inline-flex min-h-8 items-center hover:text-primary">{{ page.label }}</a></li>
+      }
+      <li>
+        <button type="button" (click)="consent.reset()" class="inline-flex min-h-8 items-center hover:text-primary">Cookie settings</button>
+      </li>
+    </ul>
+  </nav>
+
+  <section id="newsletter" class="flex scroll-mt-28 flex-col gap-gutter-sm md:col-span-4" aria-labelledby="footer-newsletter">
+    <h2 id="footer-newsletter" class="label-caps">Newsletter</h2>
+    <p class="text-body-md text-on-surface-variant">Get the {{ site().newsletterName }}: one practical repair guide every Sunday.</p>
+    <app-newsletter-form variant="inline" buttonText="Join" />
+  </section>
+</div>
+
+<div class="border-t border-outline-variant py-gutter-md text-center">
+  <p class="text-body-sm text-on-surface-variant">© {{ year }} {{ site().name }}. All rights reserved.</p>
+</div>

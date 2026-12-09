@@ -1,0 +1,46 @@
+<div class="mx-auto flex max-w-xl flex-col gap-gutter-lg">
+  <h1 class="font-headline text-headline-lg">Your account</h1>
+
+  @if (auth.user(); as u) {
+    <dl class="admin-panel grid grid-cols-[auto_1fr] gap-x-gutter-md gap-y-2 p-gutter-md text-body-md">
+      <dt class="text-on-surface-variant">Name</dt>
+      <dd>{{ u.name }}</dd>
+      <dt class="text-on-surface-variant">Email</dt>
+      <dd class="break-all">{{ u.email }}</dd>
+      <dt class="text-on-surface-variant">Role</dt>
+      <dd>{{ roles[u.role] }}</dd>
+    </dl>
+  }
+
+  <section class="admin-panel p-gutter-md" aria-labelledby="pw-title">
+    <h2 id="pw-title" class="mb-gutter-md text-title-lg">Change password</h2>
+    @if (serverError(); as e) {
+      <p id="pw-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+    }
+    <form #formEl [formRoot]="pw" (submit)="focusFirstError()" class="flex flex-col gap-gutter-md" novalidate>
+      <div>
+        <label for="pw-current" class="field-label">Current password</label>
+        <input id="pw-current" type="password" autocomplete="current-password" class="input" [formField]="pw.current" [attr.aria-invalid]="!!error(pw.current)" [attr.aria-describedby]="error(pw.current) ? 'pw-current-error' : null" />
+        @if (error(pw.current); as e) {
+          <p id="pw-current-error" class="field-error">{{ e }}</p>
+        }
+      </div>
+      <div>
+        <label for="pw-next" class="field-label">New password</label>
+        <input id="pw-next" type="password" autocomplete="new-password" class="input" [formField]="pw.next" [attr.aria-invalid]="!!error(pw.next)" [attr.aria-describedby]="error(pw.next) ? 'pw-next-hint pw-next-error' : 'pw-next-hint'" />
+        <p id="pw-next-hint" class="field-hint">At least {{ min }} characters. A few unrelated words work well.</p>
+        @if (error(pw.next); as e) {
+          <p id="pw-next-error" class="field-error">{{ e }}</p>
+        }
+      </div>
+      <div>
+        <label for="pw-confirm" class="field-label">Repeat the new password</label>
+        <input id="pw-confirm" type="password" autocomplete="new-password" class="input" [formField]="pw.confirm" [attr.aria-invalid]="!!error(pw.confirm)" [attr.aria-describedby]="error(pw.confirm) ? 'pw-confirm-error' : null" />
+        @if (error(pw.confirm); as e) {
+          <p id="pw-confirm-error" class="field-error">{{ e }}</p>
+        }
+      </div>
+      <button type="submit" class="btn-primary w-fit" [disabled]="pw().submitting()">{{ pw().submitting() ? 'Saving…' : 'Change password' }}</button>
+    </form>
+  </section>
+</div>

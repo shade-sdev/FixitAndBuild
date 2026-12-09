@@ -1,0 +1,53 @@
+@switch (layout()) {
+  @case ('large') {
+    <div class="flex flex-col items-start gap-gutter-md sm:flex-row sm:items-center sm:justify-between">
+      <p class="font-headline text-headline-sm">Found this useful? Share it.</p>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        @if (facebook(); as fb) {
+          <a [href]="fb.href" target="_blank" rel="noopener" class="btn-primary">
+            <app-icon name="facebook" class="size-4" />
+            Share on Facebook
+          </a>
+        }
+        @for (link of others(); track link.network) {
+          <a [href]="link.href" target="_blank" rel="noopener" class="icon-btn border border-outline-variant" [attr.aria-label]="'Share on ' + link.label">
+            <app-icon [name]="link.icon" class="size-4" />
+          </a>
+        }
+        <button type="button" (click)="copy()" class="icon-btn border border-outline-variant" aria-label="Copy link">
+          <app-icon [name]="copied() ? 'check' : 'link'" class="size-4" />
+        </button>
+      </div>
+    </div>
+  }
+  @default {
+    <div
+      class="flex items-center gap-1"
+      [class]="layout() === 'vertical' ? 'flex-col gap-gutter-sm' : ''"
+    >
+      @if (layout() === 'vertical') {
+        <span class="label-caps text-on-surface-variant">Share</span>
+      }
+      @for (link of links(); track link.network) {
+        <a
+          [href]="link.href"
+          target="_blank"
+          rel="noopener"
+          class="icon-btn border border-outline-variant bg-surface-container hover:border-accent"
+          [attr.aria-label]="'Share on ' + link.label"
+        >
+          <app-icon [name]="link.icon" class="size-4" />
+        </a>
+      }
+      <button
+        type="button"
+        (click)="copy()"
+        class="icon-btn border border-outline-variant bg-surface-container hover:border-accent"
+        aria-label="Copy link"
+      >
+        <app-icon [name]="copied() ? 'check' : 'link'" class="size-4" />
+      </button>
+    </div>
+  }
+}
+<span class="sr-only" aria-live="polite">{{ copied() ? 'Link copied to clipboard' : '' }}</span>

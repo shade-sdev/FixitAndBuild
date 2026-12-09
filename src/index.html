@@ -2,10 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Builditandfix</title>
+  <title>Fix It &amp; Build — Practical repairs, tool reviews &amp; weekend builds</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="description" content="Practical repairs, honest tool reviews and thoughtful weekend builds for curious makers.">
+  <meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="Fix It &amp; Build" href="/rss.xml">
+  <!-- Image host for the Phase 1 sample content; becomes the Supabase storage origin in Phase 2. -->
+  <link rel="preconnect" href="https://picsum.photos">
+  <!-- Fonts are self-hosted (fontsource, see angular.json): no render-blocking request to Google, no reader IPs sent there. -->
+  <!-- Apply the saved theme before first paint so dark-mode readers never see a light flash. -->
+  <script>
+    try {
+      var t = localStorage.getItem('fib-theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

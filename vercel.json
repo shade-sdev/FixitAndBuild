@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["dub1"],
+  "crons": [{ "path": "/api/blog/cron-social", "schedule": "0 9 * * *" }],
+  "rewrites": [
+    { "source": "/robots.txt", "destination": "/api/blog?path=robots" },
+    { "source": "/sitemap.xml", "destination": "/api/blog?path=sitemap" },
+    { "source": "/rss.xml", "destination": "/api/blog?path=rss" },
+    { "source": "/ads.txt", "destination": "/api/blog?path=ads-txt" },
+    { "source": "/api/blog/:path*", "destination": "/api/blog?path=:path*" },
+    { "source": "/api/admin/:path*", "destination": "/api/admin?path=:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/admin/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/:file((?:main|polyfills|styles|chunk)-[A-Za-z0-9_-]+\\.(?:js|css))",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/media/:file*",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" }
+      ]
+    }
+  ]
+}

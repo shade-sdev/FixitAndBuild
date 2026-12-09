@@ -1,0 +1,92 @@
+<div class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+  <section class="relative hidden flex-col justify-between overflow-hidden bg-[#0e0f11] p-14 text-[#f3f3ee] lg:flex" aria-hidden="true">
+    <div class="pointer-events-none absolute -right-32 -bottom-32 size-[520px] rounded-full bg-accent/20 blur-3xl"></div>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex size-10 items-center justify-center rounded-md bg-accent text-white">
+        <app-icon name="hammer" class="size-5" />
+      </span>
+      <span class="font-headline text-headline-sm">Fix It &amp; Build</span>
+    </div>
+    <div class="relative flex max-w-md flex-col gap-gutter-md">
+      <span class="label-caps w-fit rounded-full border border-white/15 px-3 py-1 text-[#cbd5e1]">Editorial studio</span>
+      <p class="font-headline text-headline-lg">Crafted stories, clean dispatches, zero clutter.</p>
+      <p class="text-body-lg text-[#cbd5e1]">Write long-form guides, manage media and keep every post search-ready from one calm workspace.</p>
+    </div>
+    <p class="relative text-body-sm text-[#94a3b8]">Fix It &amp; Build Studio</p>
+  </section>
+
+  <main class="flex items-center justify-center bg-surface px-page-margin py-section">
+    <div class="flex w-full max-w-sm flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-2">
+        <a routerLink="/" class="mb-gutter-md flex items-center gap-2 lg:hidden">
+          <span class="inline-flex size-8 items-center justify-center rounded-md bg-accent text-white"><app-icon name="hammer" class="size-4" /></span>
+          <span class="font-headline text-title-lg">Fix It &amp; Build</span>
+        </a>
+        <h1 class="font-headline text-headline-lg">Sign in to Studio</h1>
+        <p class="text-body-md text-on-surface-variant">Use the email and password your admin gave you.</p>
+      </div>
+
+      @if (expired) {
+        <p class="rounded-md border border-outline-variant bg-surface-container-low p-3 text-body-md" role="status">
+          Your session ended. Sign in again to carry on.
+        </p>
+      }
+      @if (serverError(); as e) {
+        <p id="login-error" tabindex="-1" class="rounded-md border border-error/40 bg-error/5 p-3 text-body-md text-error outline-none" role="alert">{{ e }}</p>
+      }
+
+      <form #formEl [formRoot]="login" (submit)="focusFirstError()" class="flex flex-col gap-gutter-md" novalidate>
+        <div>
+          <label for="login-email" class="field-label">Email address</label>
+          <input
+            id="login-email"
+            type="email"
+            class="input"
+            autocomplete="username"
+            [formField]="login.email" [attr.aria-invalid]="!!error(login.email)"
+            [attr.aria-describedby]="error(login.email) ? 'login-email-error' : null"
+          />
+          @if (error(login.email); as e) {
+            <p id="login-email-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="login-password" class="field-label">Password</label>
+          <div class="relative">
+            <input
+              id="login-password"
+              class="input pr-12"
+              autocomplete="current-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [formField]="login.password" [attr.aria-invalid]="!!error(login.password)"
+              [attr.aria-describedby]="error(login.password) ? 'login-password-error' : null"
+            />
+            <button
+              type="button"
+              class="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded text-on-surface-variant hover:text-on-surface"
+              [attr.aria-pressed]="showPassword()"
+              (click)="showPassword.update((v) => !v)"
+            >
+              <app-icon [name]="showPassword() ? 'ban' : 'eye'" class="size-4" label="Show password" />
+            </button>
+          </div>
+          @if (error(login.password); as e) {
+            <p id="login-password-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary w-full" [disabled]="login().submitting()">
+          @if (login().submitting()) {
+            <app-icon name="loader" class="size-4 animate-spin" />
+            Signing in…
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+
+      <p class="text-body-sm text-on-surface-variant">Forgot your password? Ask an admin to reset it from the Users page.</p>
+    </div>
+  </main>
+</div>

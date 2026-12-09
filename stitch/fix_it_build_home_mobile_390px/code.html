@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fix It &amp; Build — Mobile Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function openMobileMenu() {
+      const menu = document.getElementById('mobile-drawer');
+      if (!menu) return;
+      menu.classList.remove('hidden');
+      menu.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-drawer');
+      if (!menu) return;
+      menu.classList.add('hidden');
+      menu.setAttribute('aria-hidden', 'true');
+    }
+
+    function dismissAnchorAd() {
+      const ad = document.getElementById('sticky-anchor-ad');
+      if (ad) ad.classList.add('hidden');
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[884px] flex flex-col pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Sticky Mobile Header (Logo, Search, Hamburger) -->
+    <header class="sticky top-0 z-40 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <a href="#top" class="flex items-center gap-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+            <i data-lucide="hammer" class="w-5 h-5" stroke-width="1.5"></i>
+          </span>
+          <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface whitespace-nowrap" data-design-text-token="headline-sm">Fix It &amp; Build</span>
+        </a>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" aria-label="Search articles" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <i data-lucide="search" class="w-5 h-5" stroke-width="1.5"></i>
+          </button>
+          <button type="button" onclick="openMobileMenu()" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <i data-lucide="menu" class="w-5 h-5" stroke-width="1.5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Screen Slide-In Menu (Categories, Dark Mode Toggle, Social Links) -->
+    <div id="mobile-drawer" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-light-surface dark:bg-dark-surface flex flex-col justify-between overflow-y-auto p-5">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-4">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+              <i data-lucide="hammer" class="w-5 h-5" stroke-width="1.5"></i>
+            </span>
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Fix It &amp; Build</span>
+          </div>
+          <button type="button" onclick="closeMobileMenu()" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+            <i data-lucide="x" class="w-5 h-5" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Mobile categories" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <a href="#diy" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>DIY &amp; Repairs</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">142</span>
+          </a>
+          <a href="#home" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>Home Improvement</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">98</span>
+          </a>
+          <a href="#tech" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>Tech Fixes</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">74</span>
+          </a>
+          <a href="#tools" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>Tools &amp; Reviews</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">116</span>
+          </a>
+          <a href="#build" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>Build Projects</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">89</span>
+          </a>
+          <a href="#guides" onclick="closeMobileMenu()" class="py-3.5 flex items-center justify-between font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+            <span>Guides</span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">64</span>
+          </a>
+        </nav>
+
+        <!-- Dark-mode toggle row -->
+        <div class="flex items-center justify-between rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="moon" class="w-5 h-5 text-light-primary dark:text-dark-primary" stroke-width="1.5"></i>
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Appearance</span>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="min-h-[44px] px-4 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+            <span class="dark:hidden">Switch to Dark</span>
+            <span class="hidden dark:inline">Switch to Light</span>
+          </button>
+        </div>
+
+        <button type="button" class="w-full min-h-[44px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+          Subscribe to Weekly Dispatch
+        </button>
+      </div>
+
+      <!-- Social links -->
+      <div class="pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Follow Fix It &amp; Build</span>
+        <div class="flex items-center gap-2">
+          <a href="#yt" aria-label="YouTube" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"><i data-lucide="youtube" class="w-4 h-4" stroke-width="1.5"></i></a>
+          <a href="#ig" aria-label="Instagram" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"><i data-lucide="instagram" class="w-4 h-4" stroke-width="1.5"></i></a>
+          <a href="#rss" aria-label="RSS Feed" class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface"><i data-lucide="rss" class="w-4 h-4" stroke-width="1.5"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <main id="top" class="flex-1 w-full px-4 py-5 flex flex-col gap-8">
+
+      <!-- 2. Top Mobile Ad Slot (320x100) -->
+      <aside aria-label="Top mobile advertisement" class="flex flex-col items-center gap-1">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Advertisement</span>
+        <div class="w-[320px] h-[100px] rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container shrink-0">
+              <i data-lucide="compass" class="w-5 h-5" stroke-width="1.5"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Lee Valley Veritas</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Precision A2 bench planes</p>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">320×100</span>
+        </div>
+      </aside>
+
+      <!-- 3. Hero: Featured Post + Compact Trending 01–03 -->
+      <section aria-label="Featured story" class="flex flex-col gap-6">
+        <article class="flex flex-col gap-3">
+          <a href="#featured" class="block overflow-hidden rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt="Sunlit oak workbench with brass calipers and Japanese hand plane" class="w-full aspect-[16/9] object-cover">
+          </a>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-cat-build-bg text-cat-build-text font-label text-label-sm uppercase" data-design-text-token="label-sm">Build Projects</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">Dec 08 · 12 min read</span>
+          </div>
+          <h1 class="font-headline text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">
+            Why a hand-tuned bench still outlasts every shop gadget
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty line-clamp-2" data-design-text-token="body-md">
+            We spent six months flattening a laminated white oak top and fitting a twin-screw vise to test how a dead-flat surface transforms every repair.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Samira Vance</span>
+          </div>
+        </article>
+
+        <!-- Trending 01–03 -->
+        <aside aria-label="Trending posts" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2.5">
+            <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Trending now</h2>
+            <i data-lucide="trending-up" class="w-4 h-4 text-accent" stroke-width="1.5"></i>
+          </div>
+          <ol class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            <li class="py-3 first:pt-0">
+              <a href="#t1" class="flex items-start gap-3">
+                <span class="font-headline text-headline-md text-accent tabular-nums shrink-0 leading-none pt-0.5">01</span>
+                <div class="flex flex-col gap-1">
+                  <span class="self-start inline-flex px-2 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Rewire a vintage brass table lamp in 30 minutes</h3>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Marcus Chen · 8 min read</span>
+                </div>
+              </a>
+            </li>
+            <li class="py-3">
+              <a href="#t2" class="flex items-start gap-3">
+                <span class="font-headline text-headline-md text-accent tabular-nums shrink-0 leading-none pt-0.5">02</span>
+                <div class="flex flex-col gap-1">
+                  <span class="self-start inline-flex px-2 py-0.5 rounded-full bg-cat-tech-bg text-cat-tech-text font-label text-label-sm uppercase">Tech Fixes</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Drop laptop fan noise by 11 dB with a repaste</h3>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Devon Brooks · 6 min read</span>
+                </div>
+              </a>
+            </li>
+            <li class="py-3 last:pb-0">
+              <a href="#t3" class="flex items-start gap-3">
+                <span class="font-headline text-headline-md text-accent tabular-nums shrink-0 leading-none pt-0.5">03</span>
+                <div class="flex flex-col gap-1">
+                  <span class="self-start inline-flex px-2 py-0.5 rounded-full bg-cat-tools-bg text-cat-tools-text font-label text-label-sm uppercase">Tools &amp; Reviews</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Six cordless track saws tested on 40 sheets</h3>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Elena Rostova · 14 min read</span>
+                </div>
+              </a>
+            </li>
+          </ol>
+        </aside>
+      </section>
+
+      <!-- 4. Latest Posts (Single-Column Cards) -->
+      <section aria-label="Latest posts" class="flex flex-col gap-4">
+        <div class="flex items-baseline justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Latest posts</h2>
+          <a href="#archive" class="font-label text-label-lg text-light-primary dark:text-dark-primary">All →</a>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <!-- Card 1 -->
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[16/9] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Vintage brass lamp rewiring" class="w-full h-full object-cover">
+            </div>
+            <div class="p-4 flex flex-col gap-2">
+              <span class="self-start inline-flex px-2.5 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Rewire a vintage brass table lamp safely</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Swap brittle rubber insulation for woven cloth cord and a polarized plug.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums pt-1">Marcus Chen · 8 min read</p>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[16/9] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Cordless plunge track saw" class="w-full h-full object-cover">
+            </div>
+            <div class="p-4 flex flex-col gap-2">
+              <span class="self-start inline-flex px-2.5 py-0.5 rounded-full bg-cat-tools-bg text-cat-tools-text font-label text-label-sm uppercase">Tools &amp; Reviews</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Cordless track saws tested on 40 sheets</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Bevel accuracy, dust capture, and battery runtime across six shop saws.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums pt-1">Elena Rostova · 14 min read</p>
+            </div>
+          </article>
+
+          <!-- Card 3: Native Sponsored Card -->
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[16/9] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEzQ8O6DcIRUX5rErPCPUaPsL7FUOOj2QUaNT29mlE8rk5CvCXqVFRlkiXVCqX31NUTxE0fwlzhIiDV6S2t0wD5fcZcaz0j0Qd1W4Mcv-Wk7NNFNBaq2FkXon-TsJK2JABBVF6TXRbY_B6qIYPCxr4Vpv7eIvd82IBQ-HraTpvNd4_HETyAbydYeRzv-ZfnbqTiYeKXPnNDU80zf0Iih8mEONnm4hNoEGBW_7_Cm5I7IACNjHSS1JYIJln70Rh" alt="Brushless cordless drill" class="w-full h-full object-cover">
+            </div>
+            <div class="p-4 flex flex-col gap-2">
+              <span class="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm uppercase">
+                <i data-lucide="sparkles" class="w-3 h-3" stroke-width="1.5"></i>
+                <span>Sponsored by Festool</span>
+              </span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Eccentric chucks for tight cabinetry</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">How quick-change chucks eliminate cam-out when driving flush hinge screws.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant pt-1">Partner Spotlight · 5 min read</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- In-Feed Mobile Ad Slot (320x100) -->
+        <aside aria-label="In-feed mobile advertisement" class="flex flex-col items-center gap-1 py-2">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Advertisement</span>
+          <div class="w-[320px] h-[100px] rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container shrink-0">
+                <i data-lucide="wrench" class="w-5 h-5" stroke-width="1.5"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Wera Kraftform Hex</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hex-Plus anti-cam-out drivers</p>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums shrink-0">320×100</span>
+          </div>
+        </aside>
+
+        <div class="flex flex-col gap-4">
+          <!-- Card 4 -->
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[16/9] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC35ISa99hxzFkK-PhOBPx--ghwTGaPj5-rz0cj7Z8yhnN6W0ZNH4ulnGfnqyO9GjM6UfKX6y_8rVdP4JTOIbiBJcGQVvVE7jERepHy79EYDwKuan8zf5LNcO2ndx_O5fOrdFA4FaZkHqDZBe27JgcE8JqhdE5jYSHf5r8nM5juNKVKrKD3V4qok41I8gSudnyBjLMsRY8Z3pd2kzLBl5fKuQwPbSSZ0YUdkDqibULGw1iigYCHiw" alt="Open laptop interior" class="w-full h-full object-cover">
+            </div>
+            <div class="p-4 flex flex-col gap-2">
+              <span class="self-start inline-flex px-2.5 py-0.5 rounded-full bg-cat-tech-bg text-cat-tech-text font-label text-label-sm uppercase">Tech Fixes</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Quiet a loud laptop with a 20-min repaste</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Clean dried factory compound and reseat copper heatpipes safely.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums pt-1">Devon Brooks · 6 min read</p>
+            </div>
+          </article>
+
+          <!-- Card 5 -->
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[16/9] bg-light-surface-container-low dark:bg-dark-surface-container-low overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrARF3x848F98obiIKSoP-H60n4lU4anQElvhVUzuT1g956aDyvAviwqDuSkFvJZooXzMBSUE0b9ELP16f-j4qknCrv_dLBX247eaNLafJP5-mSzLGLdUrk_PLvrUuAA5doukitrjBB_kiF_k787CLwmKjFO-TegvRfHgTwEdOkN63P22PO3qA-Z9AvT26YV6VqB5pJEst2Iz19L_ZXGmT-_yV9_HZu7j-HkEP9ajizmflgJcmPOrEPELhw4" alt="Oak floorboards and brass countersink" class="w-full h-full object-cover">
+            </div>
+            <div class="p-4 flex flex-col gap-2">
+              <span class="self-start inline-flex px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Home Improvement</span>
+              <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Silence squeaky oak floors from above</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Locate joists and drive break-away trim screws without marring planks.</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums pt-1">Samira Vance · 10 min read</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. Category Spotlight (Horizontal Scroll) -->
+      <section aria-label="Category spotlight" class="flex flex-col gap-3">
+        <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Explore by craft</h2>
+        <div class="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4">
+          <a href="#diy" class="shrink-0 w-44 h-28 rounded-lg overflow-hidden relative border border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="DIY and Repairs" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-surface/95 via-dark-surface/65 to-transparent p-3 flex flex-col justify-end">
+              <span class="font-headline text-title-md text-dark-on-surface">DIY &amp; Repairs</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums">142 posts</span>
+            </div>
+          </a>
+          <a href="#tools" class="shrink-0 w-44 h-28 rounded-lg overflow-hidden relative border border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Tools and Reviews" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-surface/95 via-dark-surface/65 to-transparent p-3 flex flex-col justify-end">
+              <span class="font-headline text-title-md text-dark-on-surface">Tools &amp; Reviews</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums">116 posts</span>
+            </div>
+          </a>
+          <a href="#build" class="shrink-0 w-44 h-28 rounded-lg overflow-hidden relative border border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBpPTkw6ksk5y8CYziUbMZ-nikcrODjDcHJwwgo8jn3F9V2KMVpHiabCncIim4NtAuDNSRb_jzll02pybEiZOR9Ia2EWBH3f2O4vYeiIK40HFF3UORR70nJzmWbO0Pw2BuZWcnPmJa-BFNjNaj_rAGyeEqz80Ea1PpJmLMxAhPogDpi3_RI5utzExW-lB_4R9pxVgjxcS73bR8YXh3LXu5Rjz68YIn57lFf0PCYbKl_ZuSCEepRqMWiiw" alt="Build Projects" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-surface/95 via-dark-surface/65 to-transparent p-3 flex flex-col justify-end">
+              <span class="font-headline text-title-md text-dark-on-surface">Build Projects</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums">89 posts</span>
+            </div>
+          </a>
+          <a href="#guides" class="shrink-0 w-44 h-28 rounded-lg overflow-hidden relative border border-light-outline-variant dark:border-dark-outline-variant">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBVSIMwfqwgclzGrOdEIbX1dy8lpsnW5X5HIctmzabaPOWcFDaKbceMAoPCjLmxJb6aDu_0X85ifST24KPI8u6InpBcy1smDq6zNkGoQRurn49GKlxRbmOHI1RdRtXB2C-4bvd3Gw-jPcaN2b3-el-JHZKf-PP2y-6m7WLEUMzXbUezp12lAkKXUvStbEmSwsI37gH8HJod4Bb7MCpHUWhQdBvD4oN-MpHxBn8yQ5QuWa4p_k2jJE3F1lzy442V" alt="Guides" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-dark-surface/95 via-dark-surface/65 to-transparent p-3 flex flex-col justify-end">
+              <span class="font-headline text-title-md text-dark-on-surface">Guides</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface tabular-nums">64 posts</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 6. Watch Section (Single-Column Video Cards) -->
+      <section aria-label="Watch workshop videos" class="flex flex-col gap-4">
+        <div class="flex items-baseline justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Watch</h2>
+          <a href="#videos" class="font-label text-label-lg text-light-primary dark:text-dark-primary">All videos →</a>
+        </div>
+
+        <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden shadow-sm">
+          <div class="relative aspect-[16/9] bg-dark-surface">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyFkv87gMMt70BXcsOt6LolPKnqOJj3ulupUexKgH9jOgwt7gPrGiZ-FKnH_AYzEkHj0I-Ffd8KynBBK8dUC86GpMG-ia1sN2NfP-yPCDBUGJMISaQBNeEaiz_DdqnVITn8b6wI9R8QUkO6X5TBursYZ9Ezf0qVAtVRNolC6x7Nxm1XZTqwf_GbdO3sVy1WBZmst4mDea8QCEQcWCtGLxr9TgQjuf1zA2tAI34gTUl7awP2Vzu8GOmWYkpstXnnw" alt="Espresso boiler gasket replacement" class="w-full h-full object-cover opacity-90">
+            <span class="absolute inset-0 flex items-center justify-center">
+              <span class="w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shadow-lg">
+                <i data-lucide="play" class="w-5 h-5 ml-0.5" stroke-width="1.5"></i>
+              </span>
+            </span>
+            <span class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-dark-surface/85 text-dark-on-surface font-mono text-mono-sm tabular-nums">11:24</span>
+          </div>
+          <div class="p-4 flex flex-col gap-1">
+            <span class="self-start inline-flex px-2 py-0.5 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Descale &amp; reseal a leaking espresso boiler</h3>
+          </div>
+        </article>
+      </section>
+
+      <!-- 7. Newsletter CTA Band -->
+      <section aria-label="Newsletter signup" class="rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary p-5 flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-sm uppercase">Weekly Dispatch</span>
+          <h2 class="font-headline text-headline-sm" data-design-text-token="headline-sm">One calm fix every Sunday</h2>
+          <p class="font-body text-body-md">Tool benchmarks, restoration teardowns, and zero clutter. Read by 48,000+ makers.</p>
+        </div>
+        <form class="flex flex-col gap-2.5">
+          <input id="mobile-nl-email" aria-label="Email address" type="email" placeholder="you@workshop.com" class="w-full min-h-[44px] px-4 rounded-full bg-light-surface text-light-on-surface border-0 font-body text-body-md focus:ring-2 focus:ring-accent">
+          <button type="submit" class="w-full min-h-[44px] rounded-full bg-light-on-surface text-light-surface font-label text-label-lg">
+            Subscribe free
+          </button>
+        </form>
+      </section>
+
+      <!-- 8. Load More + Compact Pagination -->
+      <div class="flex flex-col items-center gap-4 pt-2">
+        <button type="button" class="w-full min-h-[44px] rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+          Load more dispatches
+        </button>
+        <nav aria-label="Pagination" class="flex items-center gap-1.5">
+          <a href="#p1" aria-current="page" class="w-11 h-11 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary inline-flex items-center justify-center font-mono text-mono-sm">1</a>
+          <a href="#p2" class="w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center font-mono text-mono-sm">2</a>
+          <a href="#p3" class="w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center font-mono text-mono-sm">3</a>
+          <span class="px-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">…</span>
+          <a href="#p12" class="w-11 h-11 rounded-full border border-light-outline-variant dark:border-dark-outline-variant inline-flex items-center justify-center font-mono text-mono-sm">12</a>
+        </nav>
+      </div>
+
+    </main>
+
+    <!-- Mobile Footer -->
+    <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-4 py-8 flex flex-col gap-6">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.5"></i>
+        </span>
+        <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Fix It &amp; Build</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <a href="#about">About</a>
+        <a href="#advertise">Advertise</a>
+        <a href="#contact">Contact</a>
+        <a href="#privacy">Privacy Policy</a>
+      </div>
+      <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">© 2026 Fix It &amp; Build Media.</p>
+    </footer>
+
+    <!-- Sticky Bottom Anchor Ad (320x50) with Close Button -->
+    <div id="sticky-anchor-ad" role="complementary" aria-label="Bottom anchor advertisement" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant py-1.5 px-3 flex items-center justify-center">
+      <div class="w-[320px] h-12 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">AD</span>
+          <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Starrett Combination Squares</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">320×50</span>
+          <button type="button" onclick="dismissAnchorAd()" aria-label="Close bottom ad" class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+</body></html>

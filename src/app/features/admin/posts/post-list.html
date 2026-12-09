@@ -1,0 +1,210 @@
+<div class="mx-auto flex max-w-[1280px] flex-col gap-gutter-lg">
+  <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+    <div>
+      <h1 id="posts-title" tabindex="-1" class="font-headline text-headline-lg outline-none">Posts</h1>
+      <p class="text-body-md text-on-surface-variant">
+        @if (list.value(); as l) {
+          {{ l.counts.all | number }} {{ l.counts.all === 1 ? 'post' : 'posts' }}, not counting the trash
+        } @else {
+          &nbsp;
+        }
+      </p>
+    </div>
+    <a routerLink="/admin/posts/new" class="btn-primary btn-sm"><app-icon name="plus" class="size-4" />New post</a>
+  </div>
+
+  <!-- Status tabs -->
+  <nav aria-label="Post status" class="-mx-1 relative overflow-x-auto">
+    <ul class="flex min-w-max gap-1 border-b border-outline-variant px-1">
+      @for (t of tabs; track t.value) {
+        <li>
+          <a
+            routerLink="/admin/posts"
+            [queryParams]="{ status: t.value === 'all' ? null : t.value }"
+            queryParamsHandling="merge"
+            [attr.aria-current]="filter() === t.value ? 'page' : null"
+            class="-mb-px flex min-h-11 items-center gap-2 border-b-2 px-3 text-body-md"
+            [class]="filter() === t.value ? 'border-primary font-medium text-on-surface' : 'border-transparent text-on-surface-variant hover:text-on-surface'"
+          >
+            {{ t.label }}
+            <span class="rounded-full bg-surface-container-high px-2 text-body-sm">{{ list.value()?.counts?.[t.value] ?? '…' }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap items-end gap-gutter-sm">
+    <form role="search" class="flex min-w-60 flex-1 gap-2" (submit)="search($event)">
+      <label for="post-search" class="sr-only">Search posts by title or URL</label>
+      <input id="post-search" type="search" class="input" placeholder="Search by title or URL…" [value]="searchText()" (input)="searchText.set(value($event))" />
+      <button type="submit" class="btn-outline btn-sm">Search</button>
+    </form>
+    <div>
+      <label for="post-category" class="sr-only">Category</label>
+      <select id="post-category" class="input w-auto" [value]="category() ?? ''" (change)="setParam('category', value($event))">
+        <option value="">All categories</option>
+        @for (c of categories.value() ?? []; track c.slug) {
+          <option [value]="c.slug">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="post-author" class="sr-only">Author</label>
+      <select id="post-author" class="input w-auto" [value]="author() ?? ''" (change)="setParam('author', value($event))">
+        <option value="">All authors</option>
+        @for (a of authors.value() ?? []; track a.slug) {
+          <option [value]="a.slug">{{ a.name }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="post-days" class="sr-only">Last edited</label>
+      <select id="post-days" class="input w-auto" [value]="days() ?? ''" (change)="setParam('days', value($event))">
+        <option value="">Any time</option>
+        <option value="7">Edited in the last 7 days</option>
+        <option value="30">Edited in the last 30 days</option>
+        <option value="90">Edited in the last 90 days</option>
+      </select>
+    </div>
+    <label class="flex min-h-10 items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-3 text-body-md">
+      <input type="checkbox" class="size-4 accent-primary" [checked]="video() === '1'" (change)="setParam('video', checked($event) ? '1' : null)" />
+      Video posts
+    </label>
+    <div>
+      <label for="post-sort" class="sr-only">Sort</label>
+      <select id="post-sort" class="input w-auto" [value]="sortValue()" (change)="setParam('sort', value($event) === 'newest' ? null : value($event))">
+        @for (s of sorts; track s.value) {
+          <option [value]="s.value">{{ s.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Bulk actions -->
+  @if (selected().size) {
+    <div class="flex flex-wrap items-center gap-gutter-sm rounded-md border border-primary/30 bg-primary-container px-gutter-md py-2 text-on-primary-container" role="region" aria-label="Bulk actions">
+      <p class="mr-auto text-body-md"><strong>{{ selected().size }}</strong> selected</p>
+      @if (filter() === 'trash') {
+        <button type="button" class="btn-outline btn-sm" [disabled]="busy()" (click)="bulk('restore')"><app-icon name="rotate-ccw" class="size-4" />Restore</button>
+        @if (canDelete()) {
+          <button type="button" class="btn-danger btn-sm" [disabled]="busy()" (click)="bulk('delete')"><app-icon name="trash" class="size-4" />Delete permanently</button>
+        }
+      } @else {
+        @if (canPublish()) {
+          <button type="button" class="btn-primary btn-sm" [disabled]="busy()" (click)="bulk('publish')">Publish</button>
+          <button type="button" class="btn-outline btn-sm" [disabled]="busy()" (click)="bulk('draft')">Move to drafts</button>
+        }
+        @if (canEditAny()) {
+          <label for="bulk-category" class="sr-only">New category</label>
+          <select id="bulk-category" class="input w-auto bg-surface-container" [value]="bulkCategory()" (change)="bulkCategory.set(value($event))">
+            <option value="">Change category…</option>
+            @for (c of categories.value() ?? []; track c.slug) {
+              <option [value]="c.slug">{{ c.name }}</option>
+            }
+          </select>
+          <button type="button" class="btn-outline btn-sm" [disabled]="busy() || !bulkCategory()" (click)="bulk('category')">Apply</button>
+        }
+        <button type="button" class="btn-danger btn-sm" [disabled]="busy()" (click)="bulk('trash')"><app-icon name="trash" class="size-4" />Move to trash</button>
+      }
+    </div>
+  }
+
+  @if (loadError(); as e) {
+    <p class="rounded-md border border-error/40 bg-error/5 p-gutter-md text-error" role="alert">{{ e }}</p>
+  }
+
+  <div class="admin-panel relative overflow-x-auto" role="region" aria-label="Posts table" tabindex="0">
+    <table class="w-full min-w-[960px] text-body-md">
+      <caption class="sr-only">Posts{{ list.isLoading() ? ' (loading)' : '' }}</caption>
+      <thead>
+        <tr class="border-b border-outline-variant text-left text-body-sm text-on-surface-variant">
+          <th scope="col" class="w-10 px-gutter-md py-3">
+            <input type="checkbox" class="size-4 accent-primary" aria-label="Select all posts on this page" [checked]="allSelected()" (change)="toggleAll(checked($event))" />
+          </th>
+          <th scope="col" class="py-3 font-medium">Post</th>
+          <th scope="col" class="py-3 font-medium">Category</th>
+          <th scope="col" class="py-3 font-medium">Author</th>
+          <th scope="col" class="py-3 font-medium">Status</th>
+          <th scope="col" class="py-3 font-medium">SEO</th>
+          <th scope="col" class="py-3 text-right font-medium">Views</th>
+          <th scope="col" class="py-3 pl-gutter-md font-medium">Date</th>
+          <th scope="col" class="py-3 pr-gutter-md text-right font-medium"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody [class.opacity-60]="list.isLoading()">
+        @for (p of rows(); track p.id) {
+          <tr class="border-b border-outline-variant last:border-b-0 hover:bg-surface-container-low">
+            <td class="px-gutter-md py-3">
+              <input type="checkbox" class="size-4 accent-primary" [attr.aria-label]="'Select ' + p.title" [checked]="selected().has(p.id)" (change)="toggle(p.id, checked($event))" />
+            </td>
+            <td class="py-3 pr-gutter-md">
+              <div class="flex items-center gap-3">
+                @if (p.hero?.src) {
+                  <img [src]="p.hero!.src" alt="" class="size-12 shrink-0 rounded object-cover" loading="lazy" width="48" height="48" />
+                } @else {
+                  <span class="inline-flex size-12 shrink-0 items-center justify-center rounded bg-surface-container-high text-on-surface-variant"><app-icon name="image" class="size-5" /></span>
+                }
+                <div class="min-w-0">
+                  <a [routerLink]="['/admin/posts', p.id]" class="line-clamp-2 font-medium hover:underline">{{ p.title }}</a>
+                  <p class="flex items-center gap-1 truncate font-mono text-mono-sm text-on-surface-variant">
+                    @if (p.video) {
+                      <app-icon name="video" class="size-3.5" label="Video post" />
+                    }
+                    /posts/{{ p.slug }}
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3">{{ p.category?.name ?? '—' }}</td>
+            <td class="py-3">{{ p.author?.name ?? '—' }}</td>
+            <td class="py-3"><app-status-badge [state]="p.state" /></td>
+            <td class="py-3"><app-seo-score [score]="p.seoScore" /></td>
+            <td class="py-3 text-right font-mono text-mono-sm">{{ p.views | number }}</td>
+            <td class="py-3 pl-gutter-md whitespace-nowrap text-on-surface-variant">
+              @if (p.state === 'published' || p.state === 'scheduled') {
+                {{ p.publishedAt | date: 'MMM d, y' }}
+              } @else {
+                <span class="sr-only">Edited </span>{{ p.updatedAt | date: 'MMM d, y' }}
+              }
+            </td>
+            <td class="py-3 pr-gutter-md">
+              <div class="flex justify-end gap-1">
+                <a [routerLink]="['/admin/posts', p.id]" class="icon-btn size-9"><app-icon name="pencil" class="size-4" [label]="'Edit ' + p.title" /></a>
+                @if (p.state === 'published') {
+                  <a [href]="'/posts/' + p.slug" target="_blank" rel="noopener" class="icon-btn size-9"><app-icon name="external-link" class="size-4" [label]="'View ' + p.title + ' on the site (opens in a new tab)'" /></a>
+                }
+                @if (p.state === 'trash') {
+                  <button type="button" class="icon-btn size-9" (click)="bulk('restore', [p.id])"><app-icon name="rotate-ccw" class="size-4" [label]="'Restore ' + p.title" /></button>
+                } @else {
+                  <button type="button" class="icon-btn size-9 text-error" (click)="bulk('trash', [p.id])"><app-icon name="trash" class="size-4" [label]="'Move ' + p.title + ' to the trash'" /></button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" class="px-gutter-md py-section text-center text-on-surface-variant">
+              @if (list.isLoading()) {
+                Loading posts…
+              } @else {
+                No posts match these filters.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (list.value(); as l) {
+    @if (l.pageCount > 1) {
+      <nav aria-label="Pages" class="flex items-center justify-between gap-gutter-md">
+        <button type="button" class="btn-outline btn-sm" [disabled]="l.page <= 1" (click)="goToPage(l.page - 1)"><app-icon name="chevron-left" class="size-4" />Previous</button>
+        <p class="text-body-md text-on-surface-variant">Page {{ l.page }} of {{ l.pageCount }} · {{ l.total | number }} posts</p>
+        <button type="button" class="btn-outline btn-sm" [disabled]="l.page >= l.pageCount" (click)="goToPage(l.page + 1)">Next<app-icon name="chevron-right" class="size-4" /></button>
+      </nav>
+    }
+  }
+</div>

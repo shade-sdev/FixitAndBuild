@@ -1,0 +1,329 @@
+@let b = block();
+@let id = uid();
+@switch (b.type) {
+  @case ('paragraph') {
+    <div class="flex flex-col gap-2">
+      <div class="flex items-center gap-1" role="toolbar" [attr.aria-label]="'Formatting'" [attr.aria-controls]="id + '-text'">
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded font-bold hover:bg-surface-container-high" (click)="format(text, 'bold', 'text')">B<span class="sr-only">old</span></button>
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded italic hover:bg-surface-container-high" (click)="format(text, 'italic', 'text')">I<span class="sr-only">talic</span></button>
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded hover:bg-surface-container-high" (click)="format(text, 'link', 'text')"><app-icon name="link" class="size-4" label="Link" /></button>
+        <label class="ml-auto flex items-center gap-2 text-body-sm text-on-surface-variant">
+          <input type="checkbox" class="size-4 accent-primary" [checked]="!!b.dropCap" (change)="patch({ dropCap: checked($event) || undefined })" />
+          Drop cap
+        </label>
+      </div>
+      <label [for]="id + '-text'" class="sr-only">Paragraph text</label>
+      <textarea #text [id]="id + '-text'" class="input min-h-28 font-[inherit] text-body-lg" [value]="b.text" (input)="patch({ text: value($event) })" placeholder="Write…"></textarea>
+      <p class="field-hint">**bold**, *italic*, [link text](https://…). Links to other posts help SEO.</p>
+    </div>
+  }
+
+  @case ('heading') {
+    <div class="flex flex-wrap gap-gutter-sm">
+      <div class="w-28">
+        <label [for]="id + '-level'" class="field-label">Level</label>
+        <select [id]="id + '-level'" class="input" [value]="'' + b.level" (change)="patch({ level: value($event) === '3' ? 3 : 2 })">
+          <option value="2">H2 section</option>
+          <option value="3">H3 subsection</option>
+        </select>
+      </div>
+      <div class="min-w-60 flex-1">
+        <label [for]="id + '-text'" class="field-label">Heading</label>
+        <input [id]="id + '-text'" class="input font-headline text-title-lg" maxlength="300" [value]="b.text" (input)="patch({ text: value($event) })" />
+      </div>
+    </div>
+  }
+
+  @case ('image') {
+    <div class="flex flex-col gap-gutter-sm">
+      <app-image-field [id]="id + '-img'" [image]="b.image.src ? b.image : null" (imageChange)="patch({ image: $event ?? { src: '', alt: '' } })" [removable]="false" />
+      <label class="flex items-center gap-2 text-body-md">
+        <input type="checkbox" class="size-4 accent-primary" [checked]="b.layout === 'wide'" (change)="patch({ layout: checked($event) ? 'wide' : undefined })" />
+        Wide: breaks out of the text column
+      </label>
+    </div>
+  }
+
+  @case ('gallery') {
+    <div class="flex flex-col gap-gutter-md">
+      @for (img of b.images; track $index; let i = $index) {
+        <app-image-field [id]="id + '-g' + i" [image]="img" (imageChange)="setGalleryImage(b, i, $event)" />
+      }
+      <app-image-field [id]="id + '-gnew'" [image]="null" [emptyLabel]="b.images.length ? 'Add another image' : 'Add the first image'" (imageChange)="addGalleryImage(b, $event)" />
+      @if (b.images.length < 2) {
+        <p class="field-hint">A gallery needs at least two images.</p>
+      }
+      <div>
+        <label [for]="id + '-caption'" class="field-label">Gallery caption <span class="font-normal text-on-surface-variant">(optional)</span></label>
+        <input [id]="id + '-caption'" class="input" [value]="b.caption ?? ''" (input)="patch({ caption: value($event) || undefined })" />
+      </div>
+    </div>
+  }
+
+  @case ('video') {
+    <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+      <div class="sm:col-span-2">
+        <label [for]="id + '-url'" class="field-label">YouTube link or video file address</label>
+        <input [id]="id + '-url'" type="url" class="input" [value]="b.url" (input)="patch({ url: value($event) })" placeholder="https://www.youtube.com/watch?v=…" />
+        <p class="field-hint">For uploaded videos, copy the link from the media library.</p>
+      </div>
+      <div>
+        <label [for]="id + '-title'" class="field-label">Title</label>
+        <input [id]="id + '-title'" class="input" [value]="b.title" (input)="patch({ title: value($event) })" />
+      </div>
+      <div>
+        <label [for]="id + '-duration'" class="field-label">Duration <span class="font-normal text-on-surface-variant">(e.g. 06:18)</span></label>
+        <input [id]="id + '-duration'" class="input" maxlength="10" [value]="b.duration ?? ''" (input)="patch({ duration: value($event) || undefined })" />
+      </div>
+      <div class="sm:col-span-2">
+        <label [for]="id + '-caption'" class="field-label">Caption <span class="font-normal text-on-surface-variant">(optional)</span></label>
+        <input [id]="id + '-caption'" class="input" [value]="b.caption ?? ''" (input)="patch({ caption: value($event) || undefined })" />
+      </div>
+      <div class="sm:col-span-2">
+        <p class="field-label">Poster image <span class="font-normal text-on-surface-variant">(optional)</span></p>
+        <app-image-field [id]="id + '-poster'" [image]="b.poster" [withCaption]="false" emptyLabel="Choose a poster image" (imageChange)="patch({ poster: $event ?? undefined })" />
+      </div>
+    </div>
+  }
+
+  @case ('quote') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div>
+        <label [for]="id + '-text'" class="field-label">Quote</label>
+        <textarea [id]="id + '-text'" class="input min-h-20 font-headline text-title-lg" [value]="b.text" (input)="patch({ text: value($event) })"></textarea>
+      </div>
+      <div>
+        <label [for]="id + '-cite'" class="field-label">Who said it <span class="font-normal text-on-surface-variant">(optional)</span></label>
+        <input [id]="id + '-cite'" class="input" [value]="b.cite ?? ''" (input)="patch({ cite: value($event) || undefined })" />
+      </div>
+    </div>
+  }
+
+  @case ('callout') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap gap-gutter-sm">
+        <div class="w-36">
+          <label [for]="id + '-variant'" class="field-label">Type</label>
+          <select [id]="id + '-variant'" class="input" [value]="b.variant" (change)="patch({ variant: value($event) })">
+            @for (c of callouts; track c.value) {
+              <option [value]="c.value">{{ c.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="min-w-48 flex-1">
+          <label [for]="id + '-title'" class="field-label">Title <span class="font-normal text-on-surface-variant">(optional)</span></label>
+          <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+        </div>
+      </div>
+      <div class="flex items-center gap-1" role="toolbar" aria-label="Formatting" [attr.aria-controls]="id + '-text'">
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded font-bold hover:bg-surface-container-high" (click)="format(ctext, 'bold', 'text')">B<span class="sr-only">old</span></button>
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded italic hover:bg-surface-container-high" (click)="format(ctext, 'italic', 'text')">I<span class="sr-only">talic</span></button>
+        <button type="button" class="inline-flex size-8 items-center justify-center rounded hover:bg-surface-container-high" (click)="format(ctext, 'link', 'text')"><app-icon name="link" class="size-4" label="Link" /></button>
+      </div>
+      <label [for]="id + '-text'" class="sr-only">Callout text</label>
+      <textarea #ctext [id]="id + '-text'" class="input min-h-20" [value]="b.text" (input)="patch({ text: value($event) })"></textarea>
+    </div>
+  }
+
+  @case ('list') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap gap-gutter-sm">
+        <div class="w-36">
+          <label [for]="id + '-style'" class="field-label">Style</label>
+          <select [id]="id + '-style'" class="input" [value]="b.style" (change)="patch({ style: value($event) === 'numbered' ? 'numbered' : 'bullet' })">
+            <option value="bullet">Bullets</option>
+            <option value="numbered">Numbered</option>
+          </select>
+        </div>
+        <div class="min-w-48 flex-1">
+          <label [for]="id + '-title'" class="field-label">Title <span class="font-normal text-on-surface-variant">(optional)</span></label>
+          <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+        </div>
+      </div>
+      <div>
+        <label [for]="id + '-items'" class="field-label">Items, one per line</label>
+        <textarea [id]="id + '-items'" class="input min-h-28" [value]="lines(b.items)" (input)="patch({ items: toLines($event) })"></textarea>
+      </div>
+    </div>
+  }
+
+  @case ('checklist') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div>
+        <label [for]="id + '-title'" class="field-label">Title</label>
+        <input [id]="id + '-title'" class="input" [value]="b.title" (input)="patch({ title: value($event) })" />
+      </div>
+      <div>
+        <label [for]="id + '-items'" class="field-label">Items, one per line</label>
+        <textarea [id]="id + '-items'" class="input min-h-28" [value]="lines(b.items)" (input)="patch({ items: toLines($event) })"></textarea>
+      </div>
+    </div>
+  }
+
+  @case ('keyTakeaways') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div>
+        <label [for]="id + '-title'" class="field-label">Title <span class="font-normal text-on-surface-variant">(default “Key takeaways”)</span></label>
+        <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+      </div>
+      <div>
+        <label [for]="id + '-items'" class="field-label">Takeaways, one per line</label>
+        <textarea [id]="id + '-items'" class="input min-h-28" [value]="lines(b.items)" (input)="patch({ items: toLines($event) })"></textarea>
+      </div>
+    </div>
+  }
+
+  @case ('steps') {
+    <div class="flex flex-col gap-gutter-md">
+      <div>
+        <label [for]="id + '-title'" class="field-label">Section title <span class="font-normal text-on-surface-variant">(optional)</span></label>
+        <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+      </div>
+      <ol class="flex flex-col gap-gutter-md">
+        @for (s of b.steps; track $index; let i = $index, first = $first, last = $last) {
+          <li class="flex flex-col gap-gutter-sm rounded-md border border-outline-variant bg-surface-container-low p-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-mono-sm text-primary uppercase">Step {{ i + 1 }}</span>
+              <div class="flex gap-1">
+                <button type="button" class="icon-btn size-8" [disabled]="first" (click)="moveStep(b, i, -1)"><app-icon name="arrow-up" class="size-4" [label]="'Move step ' + (i + 1) + ' up'" /></button>
+                <button type="button" class="icon-btn size-8" [disabled]="last" (click)="moveStep(b, i, 1)"><app-icon name="arrow-down" class="size-4" [label]="'Move step ' + (i + 1) + ' down'" /></button>
+                <button type="button" class="icon-btn size-8 text-error" [disabled]="b.steps.length === 1" (click)="removeStep(b, i)"><app-icon name="trash" class="size-4" [label]="'Remove step ' + (i + 1)" /></button>
+              </div>
+            </div>
+            <div>
+              <label [for]="id + '-step-' + i + '-title'" class="field-label">Step title</label>
+              <input [id]="id + '-step-' + i + '-title'" class="input" [value]="s.title" (input)="setStep(b, i, { title: value($event) })" />
+            </div>
+            <div>
+              <label [for]="id + '-step-' + i + '-text'" class="field-label">Instructions</label>
+              <textarea [id]="id + '-step-' + i + '-text'" class="input min-h-20" [value]="s.text" (input)="setStep(b, i, { text: value($event) })"></textarea>
+            </div>
+            <app-image-field [id]="id + '-step-' + i + '-img'" [image]="s.image" [withCaption]="false" emptyLabel="Add a photo of this step (optional)" (imageChange)="setStepImage(b, i, $event)" />
+          </li>
+        }
+      </ol>
+      <button type="button" class="btn-outline btn-sm w-fit" (click)="addStep(b)"><app-icon name="plus" class="size-4" />Add step</button>
+    </div>
+  }
+
+  @case ('table') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div>
+        <label [for]="id + '-title'" class="field-label">Title <span class="font-normal text-on-surface-variant">(optional)</span></label>
+        <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+      </div>
+      <div class="relative overflow-x-auto rounded-md border border-outline-variant" tabindex="0" role="region" [attr.aria-label]="'Table cells'">
+        <table class="w-full min-w-max text-body-md">
+          <thead>
+            <tr class="bg-surface-container-high">
+              @for (h of b.headers; track $index; let c = $index) {
+                <th scope="col" class="p-1 align-top">
+                  <div class="flex items-center gap-1">
+                    <input [id]="id + '-head-' + c" class="input min-h-9 font-semibold" [value]="h" (input)="setHeader(b, c, value($event))" [attr.aria-label]="'Column ' + (c + 1) + ' heading'" />
+                    <button type="button" class="icon-btn size-8 shrink-0" [disabled]="b.headers.length <= 1" (click)="removeColumn(b, c)"><app-icon name="x" class="size-4" [label]="'Remove column ' + (c + 1)" /></button>
+                  </div>
+                </th>
+              }
+              <th scope="col" class="w-10 p-1"><span class="sr-only">Row actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of b.rows; track $index; let r = $index) {
+              <tr class="border-t border-outline-variant">
+                @for (cell of row; track $index; let c = $index) {
+                  <td class="p-1">
+                    <input [id]="id + '-cell-' + r + '-' + c" class="input min-h-9" [value]="cell" (input)="setCell(b, r, c, value($event))" [attr.aria-label]="'Row ' + (r + 1) + ', ' + (b.headers[c] || 'column ' + (c + 1))" />
+                  </td>
+                }
+                <td class="p-1">
+                  <button type="button" class="icon-btn size-8" (click)="removeRow(b, r)"><app-icon name="trash" class="size-4" [label]="'Remove row ' + (r + 1)" /></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn-outline btn-sm" (click)="addRow(b)"><app-icon name="plus" class="size-4" />Row</button>
+        <button type="button" class="btn-outline btn-sm" [disabled]="b.headers.length >= 12" (click)="addColumn(b)"><app-icon name="plus" class="size-4" />Column</button>
+      </div>
+    </div>
+  }
+
+  @case ('prosCons') {
+    <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+      <div>
+        <label [for]="id + '-pt'" class="field-label">Pros heading</label>
+        <input [id]="id + '-pt'" class="input" [value]="b.prosTitle ?? ''" placeholder="Pros" (input)="patch({ prosTitle: value($event) || undefined })" />
+      </div>
+      <div>
+        <label [for]="id + '-ct'" class="field-label">Cons heading</label>
+        <input [id]="id + '-ct'" class="input" [value]="b.consTitle ?? ''" placeholder="Cons" (input)="patch({ consTitle: value($event) || undefined })" />
+      </div>
+      <div>
+        <label [for]="id + '-pros'" class="field-label">Pros, one per line</label>
+        <textarea [id]="id + '-pros'" class="input min-h-28" [value]="lines(b.pros)" (input)="patch({ pros: toLines($event) })"></textarea>
+      </div>
+      <div>
+        <label [for]="id + '-cons'" class="field-label">Cons, one per line</label>
+        <textarea [id]="id + '-cons'" class="input min-h-28" [value]="lines(b.cons)" (input)="patch({ cons: toLines($event) })"></textarea>
+      </div>
+    </div>
+  }
+
+  @case ('code') {
+    <div class="flex flex-col gap-gutter-sm">
+      <div class="flex flex-wrap gap-gutter-sm">
+        <div class="min-w-48 flex-1">
+          <label [for]="id + '-file'" class="field-label">File name <span class="font-normal text-on-surface-variant">(optional)</span></label>
+          <input [id]="id + '-file'" class="input font-mono" [value]="b.filename ?? ''" (input)="patch({ filename: value($event) || undefined })" />
+        </div>
+        <div class="w-40">
+          <label [for]="id + '-lang'" class="field-label">Language</label>
+          <input [id]="id + '-lang'" class="input font-mono" [value]="b.language ?? ''" placeholder="yaml" (input)="patch({ language: value($event) || undefined })" />
+        </div>
+      </div>
+      <div>
+        <label [for]="id + '-code'" class="field-label">Code</label>
+        <textarea [id]="id + '-code'" class="input min-h-40 font-mono text-mono-sm" spellcheck="false" [value]="b.code" (input)="patch({ code: value($event) })"></textarea>
+      </div>
+    </div>
+  }
+
+  @case ('faq') {
+    <div class="flex flex-col gap-gutter-md">
+      <div>
+        <label [for]="id + '-title'" class="field-label">Title <span class="font-normal text-on-surface-variant">(default “Frequently asked questions”)</span></label>
+        <input [id]="id + '-title'" class="input" [value]="b.title ?? ''" (input)="patch({ title: value($event) || undefined })" />
+      </div>
+      @for (q of b.items; track $index; let i = $index) {
+        <div class="flex flex-col gap-gutter-sm rounded-md border border-outline-variant bg-surface-container-low p-gutter-md">
+          <div class="flex items-end gap-2">
+            <div class="flex-1">
+              <label [for]="id + '-faq-' + i + '-q'" class="field-label">Question {{ i + 1 }}</label>
+              <input [id]="id + '-faq-' + i + '-q'" class="input" [value]="q.question" (input)="setFaq(b, i, { question: value($event) })" />
+            </div>
+            <button type="button" class="icon-btn size-10 text-error" [disabled]="b.items.length === 1" (click)="removeFaq(b, i)"><app-icon name="trash" class="size-4" [label]="'Remove question ' + (i + 1)" /></button>
+          </div>
+          <div>
+            <label [for]="id + '-faq-' + i + '-a'" class="field-label">Answer</label>
+            <textarea [id]="id + '-faq-' + i + '-a'" class="input min-h-20" [value]="q.answer" (input)="setFaq(b, i, { answer: value($event) })"></textarea>
+          </div>
+        </div>
+      }
+      <button type="button" class="btn-outline btn-sm w-fit" (click)="addFaq(b)"><app-icon name="plus" class="size-4" />Add question</button>
+    </div>
+  }
+
+  @case ('product') {
+    <app-product-form [block]="b" [id]="id" (changed)="patch($event)" />
+  }
+
+  @case ('divider') {
+    <hr class="border-outline-variant" />
+  }
+
+  @case ('ad') {
+    <p class="text-body-md text-on-surface-variant">An in-article ad appears here. Posts without ad slots get them placed automatically between sections.</p>
+  }
+}

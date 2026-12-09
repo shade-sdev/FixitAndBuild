@@ -1,0 +1,33 @@
+<form
+  [formRoot]="signup"
+  class="flex gap-gutter-sm"
+  [class]="variant() === 'card' ? 'flex-col' : 'flex-col sm:flex-row'"
+>
+  <label [for]="id" class="sr-only">Email address</label>
+  <div class="flex flex-1 flex-col gap-1">
+    <input
+      [id]="id"
+      type="email"
+      autocomplete="email"
+      placeholder="you@workshop.com"
+      [formField]="signup.email"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="error() ? id + '-error' : null"
+      class="text-field"
+      [class]="variant() === 'band' ? 'border-0 bg-surface sm:w-72' : ''"
+    />
+  </div>
+  <button
+    type="submit"
+    [disabled]="signup().submitting()"
+    class="inline-flex min-h-11 items-center justify-center rounded-full px-gutter-lg text-label-lg whitespace-nowrap transition-opacity hover:opacity-90"
+    [class]="variant() === 'band' ? 'bg-on-surface text-surface' : 'bg-primary text-on-primary'"
+  >
+    {{ signup().submitting() ? 'Joining…' : buttonText() }}
+  </button>
+</form>
+@if (error(); as message) {
+  <p [id]="id + '-error'" role="alert" class="mt-1 text-body-sm" [class]="variant() === 'band' ? 'font-semibold' : 'text-error'">
+    {{ message }}
+  </p>
+}

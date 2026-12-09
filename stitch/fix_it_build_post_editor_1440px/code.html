@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post Editor — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function setPreviewDevice(mode) {
+      const canvas = document.getElementById('editor-canvas-frame');
+      if (!canvas) return;
+      canvas.classList.remove('max-w-[760px]', 'max-w-[640px]', 'max-w-[390px]');
+      if (mode === 'desktop') canvas.classList.add('max-w-[760px]');
+      if (mode === 'tablet') canvas.classList.add('max-w-[640px]');
+      if (mode === 'mobile') canvas.classList.add('max-w-[390px]');
+      document.querySelectorAll('.device-btn').forEach((btn) => {
+        const active = btn.dataset.device === mode;
+        btn.classList.toggle('bg-light-surface-container-high', active);
+        btn.classList.toggle('dark:bg-dark-surface-container-high', active);
+        btn.classList.toggle('text-light-on-surface', active);
+      });
+    }
+
+    function toggleBlockMenu() {
+      const menu = document.getElementById('block-inserter-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function filterBlocks(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.block-menu-item').forEach((item) => {
+        const label = item.dataset.label.toLowerCase();
+        item.classList.toggle('hidden', q && !label.includes(q));
+      });
+    }
+
+    function switchSettingsTab(tabId) {
+      document.querySelectorAll('.settings-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== 'panel-' + tabId);
+      });
+      document.querySelectorAll('.settings-tab').forEach((t) => {
+        const active = t.dataset.tab === tabId;
+        t.classList.toggle('border-light-primary', active);
+        t.classList.toggle('text-light-primary', active);
+        t.classList.toggle('border-transparent', !active);
+        t.classList.toggle('text-light-on-surface-variant', !active);
+      });
+    }
+
+    function toggleSettingsPanel() {
+      const panel = document.getElementById('right-settings-aside');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function updateCounter(inputId, counterId, max) {
+      const el = document.getElementById(inputId);
+      const out = document.getElementById(counterId);
+      if (el && out) out.textContent = el.value.length + '/' + max;
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Top Bar -->
+    <header class="sticky top-0 z-40 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-5 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="#posts" aria-label="Back to Posts" class="w-9 h-9 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-low shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i>
+        </a>
+        <div class="min-w-0 flex items-center gap-2.5">
+          <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Rewire a vintage brass table lamp in 30 minutes</span>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+            <span class="w-2 h-2 rounded-full bg-success"></span>
+            <span>Saved 2s ago</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Device Preview Toggle -->
+        <div role="group" aria-label="Device preview" class="hidden md:inline-flex rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-0.5">
+          <button type="button" data-device="desktop" onclick="setPreviewDevice(&#39;desktop&#39;)" aria-label="Desktop preview" class="device-btn w-8 h-8 rounded inline-flex items-center justify-center bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface">
+            <i data-lucide="monitor" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+          <button type="button" data-device="tablet" onclick="setPreviewDevice(&#39;tablet&#39;)" aria-label="Tablet preview" class="device-btn w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant">
+            <i data-lucide="tablet" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+          <button type="button" data-device="mobile" onclick="setPreviewDevice(&#39;mobile&#39;)" aria-label="Mobile preview" class="device-btn w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant">
+            <i data-lucide="smartphone" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <button type="button" class="min-h-9 px-3.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-lg inline-flex items-center gap-1.5">
+          <i data-lucide="eye" class="w-4 h-4" stroke-width="1.5"></i>
+          <span>Preview</span>
+        </button>
+
+        <!-- Schedule & Publish Split Button -->
+        <div class="inline-flex rounded overflow-hidden">
+          <button type="button" class="min-h-9 px-3 bg-light-surface-container dark:bg-dark-surface-container border border-r-0 border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            Schedule
+          </button>
+          <button type="button" class="min-h-9 px-4 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg inline-flex items-center gap-1.5 hover:opacity-90">
+            <span>Publish</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+          </button>
+        </div>
+
+        <button type="button" onclick="toggleSettingsPanel()" aria-label="Toggle settings panel" class="w-9 h-9 rounded inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+          <i data-lucide="panel-right" class="w-4 h-4" stroke-width="1.5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Area Body: Center WYSIWYG Canvas + Right Settings Panel -->
+    <div class="flex-1 flex items-stretch">
+
+      <!-- 2. Center WYSIWYG Block Editor Canvas -->
+      <main class="flex-1 min-w-0 py-8 px-6 lg:px-12 overflow-y-auto flex justify-center">
+        <div id="editor-canvas-frame" class="w-full max-w-[760px] flex flex-col gap-6 transition-all duration-state-change">
+
+          <!-- Category + Large Title + Subtitle -->
+          <div class="flex flex-col gap-3">
+            <span class="self-start inline-flex items-center px-3 py-1 rounded-full bg-cat-diy-bg text-cat-diy-text font-label text-label-sm uppercase">DIY &amp; Repairs</span>
+            <input type="text" aria-label="Post title" value="How to rewire a vintage brass table lamp in 30 minutes" class="w-full bg-transparent border-0 p-0 font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+            <input type="text" aria-label="Post subtitle" value="Replacing brittle rubber cords with UL-listed woven cloth wire takes three basic hand tools." class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant focus:ring-0">
+          </div>
+
+          <!-- Hero Image Drop Zone -->
+          <div class="group relative rounded-lg overflow-hidden border border-dashed border-light-outline dark:border-dark-outline bg-light-surface-container-low dark:bg-dark-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Vintage brass table lamp socket and cloth cord" class="w-full aspect-[16/9] object-cover">
+            <div class="absolute top-3 right-3 flex items-center gap-2">
+              <button type="button" class="min-h-8 px-3 rounded bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur border border-light-outline-variant font-label text-body-sm">Replace hero</button>
+              <button type="button" aria-label="Remove hero image" class="w-8 h-8 rounded bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur border border-light-outline-variant inline-flex items-center justify-center"><i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+            </div>
+          </div>
+
+          <!-- Floating Formatting Toolbar (Shown on text selection) -->
+          <div role="toolbar" aria-label="Text formatting" class="self-start inline-flex items-center gap-0.5 px-2 py-1 rounded-md bg-dark-surface text-dark-on-surface shadow-lg border border-dark-outline-variant">
+            <button type="button" aria-label="Bold" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-dark-surface-container-high font-bold">B</button>
+            <button type="button" aria-label="Italic" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-dark-surface-container-high italic font-headline">I</button>
+            <button type="button" aria-label="Insert link" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-dark-surface-container-high"><i data-lucide="link-2" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+            <button type="button" aria-label="Heading" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-dark-surface-container-high font-title text-body-sm">H2</button>
+            <button type="button" aria-label="Highlight" class="w-8 h-8 rounded inline-flex items-center justify-center hover:bg-dark-surface-container-high"><i data-lucide="highlighter" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+            <span class="w-px h-4 bg-dark-outline-variant mx-1"></span>
+            <button type="button" class="h-8 px-2.5 rounded inline-flex items-center gap-1.5 text-dark-primary hover:bg-dark-surface-container-high font-label text-body-sm">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+              <span>AI rewrite</span>
+            </button>
+          </div>
+
+          <!-- Block 1: Paragraph with Drag Handle & + Inserter -->
+          <div class="group relative flex items-start gap-2">
+            <div class="flex items-center gap-0.5 pt-1.5 shrink-0">
+              <button type="button" onclick="toggleBlockMenu()" aria-label="Insert block" class="w-7 h-7 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high hover:text-light-primary">
+                <i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i>
+              </button>
+              <button type="button" aria-label="Drag block" class="w-6 h-7 rounded inline-flex items-center justify-center text-light-outline cursor-grab hover:text-light-on-surface">
+                <i data-lucide="grip-vertical" class="w-4 h-4" stroke-width="1.5"></i>
+              </button>
+            </div>
+            <p class="flex-1 font-body text-body-article text-light-on-surface dark:text-dark-on-surface">
+              Flea-market brass lamps are built to outlast modern plastic fixtures by decades, yet almost every vintage piece hides a <mark class="bg-cat-diy-bg text-cat-diy-text px-1 rounded">dry-rotted zip cord</mark> inside its stem.
+            </p>
+
+            <!-- Searchable "+" Block Menu (Toggleable) -->
+            <div id="block-inserter-menu" class="hidden absolute left-0 top-10 z-40 w-80 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-3 flex flex-col gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant" stroke-width="1.5"></i>
+                <input type="search" oninput="filterBlocks(this.value)" placeholder="Search blocks…" class="w-full min-h-8 pl-8 pr-2.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-sm">
+              </div>
+              <div class="max-h-64 overflow-y-auto grid grid-cols-2 gap-1 text-body-sm">
+                <button type="button" data-label="Paragraph" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Paragraph</button>
+                <button type="button" data-label="Heading" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Heading</button>
+                <button type="button" data-label="Image" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Image</button>
+                <button type="button" data-label="Wide image" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Wide image</button>
+                <button type="button" data-label="Gallery" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Gallery</button>
+                <button type="button" data-label="Video" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Video</button>
+                <button type="button" data-label="Quote" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Quote</button>
+                <button type="button" data-label="Callout Tip Warning Note Danger" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Callout</button>
+                <button type="button" data-label="Steps" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Steps</button>
+                <button type="button" data-label="List" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">List</button>
+                <button type="button" data-label="Checklist" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Checklist</button>
+                <button type="button" data-label="Table" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Table</button>
+                <button type="button" data-label="Pros Cons" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Pros / Cons</button>
+                <button type="button" data-label="Code" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Code</button>
+                <button type="button" data-label="FAQ" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">FAQ</button>
+                <button type="button" data-label="Product card" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Product card</button>
+                <button type="button" data-label="Embed YouTube Facebook Instagram" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Embed</button>
+                <button type="button" data-label="Divider" class="block-menu-item px-2 py-1.5 rounded text-left hover:bg-light-surface-container-low">Divider</button>
+                <button type="button" data-label="Ad slot" class="block-menu-item px-2 py-1.5 rounded text-left text-light-primary hover:bg-light-surface-container-low">Ad slot</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Block 2: Callout Block -->
+          <div class="group flex items-start gap-2">
+            <div class="flex items-center gap-0.5 pt-2 shrink-0 opacity-60 group-hover:opacity-100">
+              <button type="button" onclick="toggleBlockMenu()" aria-label="Insert block" class="w-7 h-7 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i></button>
+              <button type="button" aria-label="Drag block" class="w-6 h-7 rounded inline-flex items-center justify-center cursor-grab"><i data-lucide="grip-vertical" class="w-4 h-4" stroke-width="1.5"></i></button>
+            </div>
+            <div class="flex-1 rounded-lg border border-success/30 bg-cat-home-bg text-cat-home-text p-4 flex items-start gap-2.5 font-body text-body-md">
+              <i data-lucide="lightbulb" class="w-5 h-5 shrink-0 mt-0.5" stroke-width="1.5"></i>
+              <div><strong>Tip:</strong> Tape the stripped copper of the new cord to the old wire before pulling it through a curved gooseneck.</div>
+            </div>
+          </div>
+
+          <!-- Block 3: Ad Slot Block -->
+          <div class="group flex items-start gap-2">
+            <div class="flex items-center gap-0.5 pt-2 shrink-0 opacity-60 group-hover:opacity-100">
+              <button type="button" onclick="toggleBlockMenu()" aria-label="Insert block" class="w-7 h-7 rounded inline-flex items-center justify-center hover:bg-light-surface-container-high"><i data-lucide="plus" class="w-4 h-4" stroke-width="1.75"></i></button>
+              <button type="button" aria-label="Drag block" class="w-6 h-7 rounded inline-flex items-center justify-center cursor-grab"><i data-lucide="grip-vertical" class="w-4 h-4" stroke-width="1.5"></i></button>
+            </div>
+            <div class="flex-1 rounded-md border border-dashed border-light-outline bg-light-surface-container-low dark:bg-dark-surface-container-low px-4 py-3 flex items-center justify-between">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">In-article Ad Slot #1 · Auto-placed</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant">728×90 / 320×100</span>
+            </div>
+          </div>
+
+          <!-- Slash "/" Command Hint -->
+          <div class="flex items-center gap-2 pl-16 pt-2 text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-body-md">
+            <span>Type</span>
+            <kbd class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant">/</kbd>
+            <span>for blocks (Heading, Steps, Callout, Ad slot…) or click</span>
+            <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant">+</span>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- 3. Right Settings Panel with Collapsible Tabs -->
+      <aside id="right-settings-aside" aria-label="Post settings" class="w-[360px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-l border-light-outline-variant dark:border-dark-outline-variant flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Settings Tabs -->
+        <div role="tablist" aria-label="Settings sections" class="grid grid-cols-5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container">
+          <button type="button" data-tab="post" onclick="switchSettingsTab(&#39;post&#39;)" class="settings-tab py-3 border-b-2 border-light-primary text-light-primary font-label text-body-sm font-medium">Post</button>
+          <button type="button" data-tab="seo" onclick="switchSettingsTab(&#39;seo&#39;)" class="settings-tab py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-body-sm font-medium">SEO</button>
+          <button type="button" data-tab="social" onclick="switchSettingsTab(&#39;social&#39;)" class="settings-tab py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-body-sm font-medium">Social</button>
+          <button type="button" data-tab="ads" onclick="switchSettingsTab(&#39;ads&#39;)" class="settings-tab py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-body-sm font-medium">Ads</button>
+          <button type="button" data-tab="media" onclick="switchSettingsTab(&#39;media&#39;)" class="settings-tab py-3 border-b-2 border-transparent text-light-on-surface-variant font-label text-body-sm font-medium">Media</button>
+        </div>
+
+        <div class="p-5 flex-1 overflow-y-auto">
+
+          <!-- TAB 1: Post -->
+          <div id="panel-post" class="settings-panel flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <label for="post-slug" class="font-label text-body-sm font-medium">URL Slug</label>
+              <input id="post-slug" type="text" value="rewire-vintage-brass-lamp" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-mono text-mono-sm">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="post-cat" class="font-label text-body-sm font-medium">Category</label>
+              <select id="post-cat" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-body text-body-md">
+                <option selected>DIY &amp; Repairs</option>
+                <option>Home Improvement</option>
+                <option>Tech Fixes</option>
+                <option>Tools &amp; Reviews</option>
+                <option>Build Projects</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="post-tags" class="font-label text-body-sm font-medium">Tags</label>
+              <input id="post-tags" type="text" value="lighting, brass, wiring, restoration" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-body text-body-md">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="post-author" class="font-label text-body-sm font-medium">Author</label>
+              <select id="post-author" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-body text-body-md">
+                <option selected>Marcus Chen</option>
+                <option>Samira Vance</option>
+                <option>Elena Rostova</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="post-date" class="font-label text-body-sm font-medium">Publish Date</label>
+              <input id="post-date" type="date" value="2026-12-09" class="min-h-9 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-mono text-mono-sm">
+            </div>
+            <label class="flex items-center justify-between py-2 border-y border-light-outline-variant dark:border-dark-outline-variant cursor-pointer">
+              <span class="font-label text-body-md font-medium">Featured on homepage</span>
+              <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-accent">
+            </label>
+            <div class="flex flex-col gap-1">
+              <label for="post-excerpt" class="font-label text-body-sm font-medium">Excerpt</label>
+              <textarea id="post-excerpt" rows="3" class="p-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant font-body text-body-sm">Swap brittle rubber insulation for UL-listed woven cloth wire in 30 minutes.</textarea>
+            </div>
+          </div>
+
+          <!-- TAB 2: SEO -->
+          <div id="panel-seo" class="settings-panel hidden flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-label text-body-sm"><label for="seo-title" class="font-medium">Meta Title</label><span id="seo-title-count" class="font-mono text-mono-sm text-success">52/60</span></div>
+              <input id="seo-title" type="text" oninput="updateCounter(&#39;seo-title&#39;,&#39;seo-title-count&#39;,60)" value="How to Rewire a Vintage Brass Table Lamp Safely" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between font-label text-body-sm"><label for="seo-desc" class="font-medium">Meta Description</label><span id="seo-desc-count" class="font-mono text-mono-sm text-success">138/160</span></div>
+              <textarea id="seo-desc" rows="3" oninput="updateCounter(&#39;seo-desc&#39;,&#39;seo-desc-count&#39;,160)" class="p-2.5 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">Learn how to rewire a vintage brass table lamp in 30 minutes using 18-gauge cloth cord, an Underwriter&#39;s knot, and a polarized plug.</textarea>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="seo-kw" class="font-label text-body-sm font-medium">Focus Keyword</label>
+              <input id="seo-kw" type="text" value="rewire vintage brass lamp" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">
+            </div>
+            <!-- Live Google Preview -->
+            <div class="rounded-md bg-light-surface-container border border-light-outline-variant p-3 flex flex-col gap-1">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Google Preview</span>
+              <p class="font-body text-body-sm text-cat-tech-text font-medium">How to Rewire a Vintage Brass Table Lamp Safely</p>
+              <p class="font-mono text-mono-sm text-success">fixitandbuild.com › diy-repairs</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Learn how to rewire a vintage brass table lamp in 30 minutes using 18-gauge cloth cord…</p>
+            </div>
+            <!-- SEO Checklist -->
+            <ul class="flex flex-col gap-1.5 font-body text-body-sm">
+              <li class="flex items-center gap-2 text-success"><i data-lucide="check-circle-2" class="w-4 h-4" stroke-width="1.5"></i><span>Focus keyword in H1 &amp; slug</span></li>
+              <li class="flex items-center gap-2 text-success"><i data-lucide="check-circle-2" class="w-4 h-4" stroke-width="1.5"></i><span>Meta description within 160 chars</span></li>
+              <li class="flex items-center gap-2 text-warning"><i data-lucide="alert-circle" class="w-4 h-4" stroke-width="1.5"></i><span>1 image missing alt text</span></li>
+            </ul>
+            <div class="flex flex-col gap-1">
+              <label for="seo-schema" class="font-label text-body-sm font-medium">Schema Type</label>
+              <select id="seo-schema" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-md">
+                <option>Article</option>
+                <option selected>HowTo</option>
+                <option>FAQ</option>
+                <option>Review</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TAB 3: Social -->
+          <div id="panel-social" class="settings-panel hidden flex flex-col gap-4">
+            <div class="rounded-md border border-light-outline-variant bg-light-surface-container overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="OG Preview" class="w-full aspect-[16/9] object-cover">
+              <div class="p-3">
+                <p class="font-mono text-mono-sm uppercase text-light-on-surface-variant">fixitandbuild.com</p>
+                <p class="font-title text-title-md">Rewire a vintage brass table lamp</p>
+              </div>
+            </div>
+            <button type="button" class="w-full min-h-9 rounded bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4" stroke-width="1.5"></i>
+              <span>Generate share image</span>
+            </button>
+            <input type="text" aria-label="Custom social title" value="How to rewire a vintage brass lamp safely" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">
+            <textarea rows="2" aria-label="Custom social description" class="p-2.5 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">Three basic hand tools and UL-listed woven cloth wire.</textarea>
+          </div>
+
+          <!-- TAB 4: Ads -->
+          <div id="panel-ads" class="settings-panel hidden flex flex-col gap-4">
+            <label class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+              <span class="font-body text-body-md font-medium">Auto in-article ads</span>
+              <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-accent">
+            </label>
+            <div class="flex flex-col gap-1">
+              <label for="ads-count" class="font-label text-body-sm font-medium">Number of in-article ads</label>
+              <input id="ads-count" type="number" value="2" min="0" max="6" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-mono text-mono-sm">
+            </div>
+            <label class="flex items-center justify-between py-2 border-y border-light-outline-variant">
+              <span class="font-body text-body-md font-medium">Disable all ads for this post</span>
+              <input type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-accent">
+            </label>
+            <div class="flex flex-col gap-1">
+              <label for="ads-sponsor" class="font-label text-body-sm font-medium">Assign Sponsor</label>
+              <select id="ads-sponsor" class="min-h-9 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-md">
+                <option>None (Standard AdSense)</option>
+                <option>Klein Tools</option>
+                <option>Lee Valley Veritas</option>
+                <option>Festool</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TAB 5: Media -->
+          <div id="panel-media" class="settings-panel hidden flex flex-col gap-4">
+            <div class="rounded-md border border-light-outline-variant bg-light-surface-container p-3 flex flex-col gap-2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Brass lamp socket" class="w-full h-24 object-cover rounded">
+              <input type="text" aria-label="Alt text for hero" value="Vintage brass table lamp socket and braided cloth cord" class="min-h-8 px-2.5 rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm">
+            </div>
+            <div class="rounded-md border border-warning/40 bg-light-surface-container p-3 flex flex-col gap-2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt class="w-full h-24 object-cover rounded">
+              <span class="font-label text-label-sm uppercase text-warning flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5" stroke-width="1.5"></i> Missing alt text</span>
+              <input type="text" aria-label="Alt text for workbench photo" placeholder="Describe this image for accessibility…" class="min-h-8 px-2.5 rounded bg-light-surface-container-low border border-warning font-body text-body-sm">
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+
+  </div>
+
+
+</body></html>

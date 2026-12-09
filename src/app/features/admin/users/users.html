@@ -1,0 +1,149 @@
+<div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <h1 class="font-headline text-headline-lg">Users</h1>
+    <button id="new-user" type="button" class="btn-primary btn-sm" (click)="openNew()"><app-icon name="plus" class="size-4" />Add user</button>
+  </div>
+
+  @if (issued(); as t) {
+    <section id="issued" tabindex="-1" class="admin-panel flex flex-col gap-gutter-sm border-primary p-gutter-md outline-none" aria-labelledby="issued-title">
+      <h2 id="issued-title" class="text-title-lg">One-time password for {{ t.user.name }}</h2>
+      <p class="text-body-md text-on-surface-variant">Send it to {{ t.user.email }} over a private channel. It isn’t shown again; they should change it after signing in.</p>
+      <div class="flex flex-wrap items-center gap-2">
+        <code class="select-all rounded-md bg-surface-container-high px-3 py-2 font-mono text-mono-md">{{ t.password }}</code>
+        <button type="button" class="btn-outline btn-sm" (click)="copy(t.password)"><app-icon name="copy" class="size-4" />Copy</button>
+        <button type="button" class="btn-outline btn-sm" (click)="dismissIssued()">Done</button>
+      </div>
+    </section>
+  }
+
+  @if (editing() !== null) {
+    <section class="admin-panel p-gutter-md" aria-labelledby="user-form-title">
+      <h2 id="user-form-title" class="mb-gutter-md text-title-lg">{{ editing() ? 'Edit user' : 'New user' }}</h2>
+      @if (serverError(); as e) {
+        <p id="user-error" tabindex="-1" class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error" role="alert">{{ e }}</p>
+      }
+      <form #formEl [formRoot]="userForm" (submit)="focusFirstError()" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2" novalidate>
+        <div>
+          <label for="user-name" class="field-label">Name</label>
+          <input id="user-name" class="input" autocomplete="off" [formField]="userForm.name" [attr.aria-invalid]="!!error(userForm.name)" [attr.aria-describedby]="error(userForm.name) ? 'user-name-error' : null" />
+          @if (error(userForm.name); as e) {
+            <p id="user-name-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="user-email" class="field-label">Email</label>
+          <input id="user-email" type="email" class="input" autocomplete="off" [formField]="userForm.email" [attr.aria-invalid]="!!error(userForm.email)" [attr.aria-describedby]="error(userForm.email) ? 'user-email-error' : null" />
+          @if (error(userForm.email); as e) {
+            <p id="user-email-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="user-role" class="field-label">Role</label>
+          <select id="user-role" class="input" [value]="model().role" (change)="setRole($event)">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ roleLabels[r] }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="user-author" class="field-label">Writes as</label>
+          <select id="user-author" class="input" [value]="model().authorSlug" (change)="setAuthor($event)" aria-describedby="user-author-hint">
+            <option value="">No author profile</option>
+            @for (a of authors.value() ?? []; track a.slug) {
+              <option [value]="a.slug">{{ a.name }}</option>
+            }
+          </select>
+          <p id="user-author-hint" class="field-hint">The public byline used on their posts. Authors need one to write.</p>
+        </div>
+        @if (editing()) {
+          <label class="flex items-center gap-2 text-body-md sm:col-span-2">
+            <input type="checkbox" class="size-4 accent-primary" [formField]="userForm.isBlocked" />
+            Blocked: can’t sign in (signs them out at once)
+          </label>
+        }
+        <div class="flex gap-2 sm:col-span-2">
+          <button type="submit" class="btn-primary btn-sm" [disabled]="userForm().submitting()">{{ editing() ? 'Save changes' : 'Create user' }}</button>
+          <button type="button" class="btn-outline btn-sm" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="admin-panel relative overflow-x-auto" role="region" aria-label="Users" tabindex="0">
+    @if (users.isLoading() && !users.hasValue()) {
+      <p class="p-gutter-md text-on-surface-variant" role="status">Loading users…</p>
+    } @else if (users.error()) {
+      <p class="p-gutter-md text-error" role="alert">Users couldn’t be loaded.</p>
+    } @else {
+      <table class="w-full min-w-[720px] text-left text-body-md">
+        <thead class="border-b border-outline-variant text-body-sm text-on-surface-variant">
+          <tr>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Name</th>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Role</th>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Writes as</th>
+            <th scope="col" class="px-gutter-md py-2 text-right font-medium">Posts</th>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Last active</th>
+            <th scope="col" class="px-gutter-md py-2"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users.value() ?? []; track u.id) {
+            @let me = u.id === auth.user()?.id;
+            <tr class="border-b border-outline-variant last:border-0">
+              <td class="px-gutter-md py-2">
+                <span class="block font-medium">{{ u.name }}@if (me) { <span class="text-on-surface-variant"> (you)</span>}</span>
+                <span class="block text-body-sm break-all text-on-surface-variant">{{ u.email }}</span>
+              </td>
+              <td class="px-gutter-md py-2">
+                {{ roleLabels[u.role] }}
+                @if (u.isBlocked) {
+                  <span class="ml-1 inline-flex items-center gap-1 rounded-full bg-error/10 px-2 text-body-sm text-error"><app-icon name="ban" class="size-3" />Blocked</span>
+                }
+              </td>
+              <td class="px-gutter-md py-2">{{ u.authorName ?? '—' }}</td>
+              <td class="px-gutter-md py-2 text-right tabular-nums">{{ u.posts }}</td>
+              <td class="px-gutter-md py-2 text-on-surface-variant">{{ u.lastActiveAt ? (u.lastActiveAt | date: 'MMM d, HH:mm') : 'Never' }}</td>
+              <td class="px-gutter-md py-2">
+                <div class="flex justify-end gap-0.5">
+                  <button [id]="'edit-' + u.id" type="button" class="icon-btn size-9" (click)="edit(u)"><app-icon name="pencil" class="size-4" [label]="'Edit ' + u.name" /></button>
+                  <button type="button" class="icon-btn size-9" [disabled]="busy()" (click)="resetPassword(u)"><app-icon name="key" class="size-4" [label]="'Reset password for ' + u.name" /></button>
+                  <button type="button" class="icon-btn size-9 text-error" [disabled]="busy() || me" (click)="remove(u)"><app-icon name="trash" class="size-4" [label]="'Delete ' + u.name" /></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <section class="admin-panel relative overflow-x-auto" aria-labelledby="matrix-title" tabindex="0">
+    <h2 id="matrix-title" class="px-gutter-md pt-gutter-md text-title-lg">What each role can do</h2>
+    <table class="w-full min-w-[560px] text-left text-body-md">
+      <thead class="border-b border-outline-variant text-body-sm text-on-surface-variant">
+        <tr>
+          <th scope="col" class="px-gutter-md py-2 font-medium">Permission</th>
+          @for (r of roles; track r) {
+            <th scope="col" class="px-gutter-md py-2 text-center font-medium">{{ roleLabels[r] }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of matrix; track row.label) {
+          <tr class="border-b border-outline-variant last:border-0">
+            <th scope="row" class="px-gutter-md py-2 font-normal">{{ row.label }}</th>
+            @for (r of roles; track r) {
+              <td class="px-gutter-md py-2 text-center">
+                @if (row.roles[r]) {
+                  <app-icon name="circle-check" class="inline size-5 text-success" label="Yes" />
+                } @else {
+                  <app-icon name="minus" class="inline size-5 text-on-surface-variant" label="No" />
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>

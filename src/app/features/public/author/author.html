@@ -1,0 +1,64 @@
+@if (data(); as d) {
+  <section aria-labelledby="author-name" class="border-b border-outline-variant bg-surface-container-low">
+    <div class="page-container flex flex-col gap-gutter-lg py-section">
+      <app-breadcrumbs [crumbs]="crumbs()" />
+      <div class="flex flex-col gap-gutter-lg md:flex-row md:items-center">
+        @if (d.author.avatar.src) {
+          <img
+            [ngSrc]="d.author.avatar.src"
+            alt=""
+            width="160"
+            height="160"
+            priority
+            class="size-32 shrink-0 rounded-full border-4 border-surface object-cover shadow-soft md:size-40"
+          />
+        }
+        <div class="flex flex-1 flex-col gap-gutter-sm">
+          <p class="label-caps text-primary">{{ d.author.role }}</p>
+          <h1 id="author-name" class="font-headline text-display-lg-mobile lg:text-display-lg">{{ d.author.name }}</h1>
+          <p class="max-w-2xl text-body-lg text-pretty text-on-surface-variant">{{ d.author.bio }}</p>
+          @if (links().length) {
+            <ul [attr.aria-label]="d.author.name + ' elsewhere'" class="flex flex-wrap gap-1">
+              @for (link of links(); track link.url) {
+                <li>
+                  <a [href]="link.url" target="_blank" rel="noopener me" class="icon-btn border border-outline-variant" [attr.aria-label]="link.label">
+                    <app-icon [name]="link.icon" class="size-4" />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <dl class="grid grid-cols-2 gap-gutter-md md:w-72">
+          <div class="card flex flex-col gap-1 p-gutter-md">
+            <dt class="label-caps text-on-surface-variant">Published posts</dt>
+            <dd class="font-headline text-headline-md tabular-nums">{{ d.stats.posts | number }}</dd>
+          </div>
+          <div class="card flex flex-col gap-1 p-gutter-md">
+            <dt class="label-caps text-on-surface-variant">Total reads</dt>
+            <dd class="font-headline text-headline-md tabular-nums">{{ d.stats.reads | number }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-container grid grid-cols-1 gap-gutter-xl py-gutter-xl lg:grid-cols-12">
+    <div class="flex flex-col gap-gutter-lg lg:col-span-9">
+      <h2 class="font-headline text-headline-md">Articles by {{ d.author.name }}</h2>
+      @if (d.posts.items.length) {
+        <ul class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2 xl:grid-cols-3">
+          @for (post of d.posts.items; track post.id; let i = $index) {
+            <li><app-post-card [post]="post" [priority]="i < 3" /></li>
+          }
+        </ul>
+      } @else {
+        <p class="card p-gutter-lg text-body-lg text-on-surface-variant">No published articles yet.</p>
+      }
+      <app-pager [page]="d.posts.page" [pageCount]="d.posts.pageCount" />
+    </div>
+    <app-sidebar class="lg:col-span-3" />
+  </div>
+} @else {
+  <app-not-found />
+}

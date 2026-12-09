@@ -1,0 +1,52 @@
+@let p = post();
+<article
+  class="card group relative flex h-full overflow-hidden shadow-soft transition-transform duration-[240ms] ease-card hover:-translate-y-0.5"
+  [class]="layout() === 'list' ? 'flex-col sm:flex-row' : 'flex-col'"
+>
+  <div
+    class="relative overflow-hidden bg-surface-container-low"
+    [class]="layout() === 'list' ? 'aspect-video sm:aspect-auto sm:min-h-44 sm:w-72 sm:shrink-0' : 'aspect-video'"
+  >
+    <img
+      [ngSrc]="p.hero.src" [style.object-position]="p.hero | objectPosition"
+      [alt]="p.hero.alt"
+      fill
+      [priority]="priority()"
+      sizes="(min-width: 1280px) 30vw, (min-width: 768px) 50vw, 100vw"
+      class="object-cover transition-transform duration-[400ms] ease-card group-hover:scale-[1.03]"
+    />
+    @if (p.video) {
+      <span class="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-sm bg-code-bg/85 px-2 py-0.5 font-mono text-mono-sm text-code-text tabular-nums">
+        <app-icon name="play" class="size-3" />
+        <span class="sr-only">Video, </span>{{ p.video.duration }}
+      </span>
+    }
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between gap-gutter-sm p-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      @if (p.sponsor) {
+        <span class="relative z-10 inline-flex items-center gap-1 self-start rounded-full bg-primary-container px-2.5 py-0.5 label-caps text-on-primary-container">
+          <app-icon name="sparkles" class="size-3" />
+          Sponsored by {{ p.sponsor.name }}
+        </span>
+      } @else {
+        <app-category-chip class="relative z-10" [category]="p.category" />
+      }
+
+      @if (headingLevel() === 2) {
+        <h2 class="font-headline text-headline-sm text-balance">
+          <a [routerLink]="['/posts', p.slug]" class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">{{ p.title }}</a>
+        </h2>
+      } @else {
+        <h3 class="font-headline text-headline-sm text-balance">
+          <a [routerLink]="['/posts', p.slug]" class="transition-colors group-hover:text-primary after:absolute after:inset-0 after:content-['']">{{ p.title }}</a>
+        </h3>
+      }
+      <p class="line-clamp-2 text-body-sm text-pretty text-on-surface-variant">{{ p.excerpt }}</p>
+    </div>
+    <p class="pt-2 text-body-sm text-on-surface-variant tabular-nums">
+      {{ p.author.name }} · <time [attr.datetime]="p.publishedAt">{{ p.publishedAt | date: 'MMM d, y' }}</time> · {{ p.readMinutes | readTime }}
+    </p>
+  </div>
+</article>

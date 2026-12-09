@@ -1,0 +1,350 @@
+@if (loadError(); as e) {
+  <div class="mx-auto flex max-w-xl flex-col items-start gap-gutter-md py-section">
+    <h1 class="font-headline text-headline-lg">Post unavailable</h1>
+    <p class="text-error" role="alert">{{ e }}</p>
+    <a routerLink="/admin/posts" class="btn-outline btn-sm"><app-icon name="arrow-left" class="size-4" />Back to posts</a>
+  </div>
+} @else if (!ready()) {
+  <p class="text-on-surface-variant" role="status">Loading the editor…</p>
+} @else {
+  @let m = meta();
+  <!-- Toolbar -->
+  <div class="sticky top-16 z-10 -mx-page-margin -mt-gutter-xl mb-gutter-lg flex flex-wrap items-center gap-gutter-sm border-b border-outline-variant bg-surface/95 px-page-margin py-2 backdrop-blur">
+    <a routerLink="/admin/posts" class="icon-btn size-9"><app-icon name="arrow-left" class="size-5" label="Back to posts" /></a>
+    <div class="flex min-w-0 flex-1 items-center gap-2">
+      <h1 class="truncate text-title-md">{{ m.title || 'Untitled post' }}</h1>
+      <app-status-badge [state]="state()" />
+      <p class="hidden truncate text-body-sm text-on-surface-variant md:block" role="status" aria-live="polite">{{ saveStatus() }}</p>
+    </div>
+
+    <div role="group" aria-label="View" class="flex rounded-md border border-outline-variant bg-surface-container p-0.5">
+      <button type="button" class="min-h-8 rounded px-3 text-body-md" [class]="mode() === 'edit' ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface-variant'" [attr.aria-pressed]="mode() === 'edit'" (click)="mode.set('edit')">Edit</button>
+      <button type="button" class="min-h-8 rounded px-3 text-body-md" [class]="mode() === 'preview' ? 'bg-primary-container font-medium text-on-primary-container' : 'text-on-surface-variant'" [attr.aria-pressed]="mode() === 'preview'" (click)="mode.set('preview')">Preview</button>
+    </div>
+
+    @if (!readOnly()) {
+      @if (isLive()) {
+        @if (state() === 'published') {
+          <a [href]="'/posts/' + m.slug" target="_blank" rel="noopener" class="btn-outline btn-sm"><app-icon name="external-link" class="size-4" />View<span class="sr-only"> on the site (opens in a new tab)</span></a>
+        }
+        @if (canPublish()) {
+          <button type="button" class="btn-outline btn-sm" (click)="save('unpublish')">Unpublish</button>
+        }
+        <button type="button" class="btn-primary btn-sm" [disabled]="!dirty()" (click)="save('update')"><app-icon name="save" class="size-4" />Update</button>
+      } @else {
+        <button type="button" class="btn-outline btn-sm" (click)="save('draft')">Save draft</button>
+        @if (canPublish()) {
+          <button type="button" class="btn-primary btn-sm" (click)="save('publish')">
+            <app-icon [name]="futureDate() ? 'calendar' : 'send'" class="size-4" />{{ futureDate() ? 'Schedule' : 'Publish' }}
+          </button>
+        } @else if (m.status !== 'review') {
+          <button type="button" class="btn-primary btn-sm" (click)="save('review')"><app-icon name="send" class="size-4" />Submit for review</button>
+        }
+      }
+    }
+  </div>
+
+  <p class="mb-gutter-md text-body-sm text-on-surface-variant md:hidden" aria-hidden="true">{{ saveStatus() }}</p>
+
+  @if (conflict()) {
+    <div class="mb-gutter-lg flex flex-wrap items-center gap-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-md" role="alert">
+      <p class="flex-1 text-body-md">Someone else saved this post while you were editing. Autosave is paused so nothing is overwritten.</p>
+      <button type="button" class="btn-outline btn-sm" (click)="reloadLatest()">Load their version</button>
+    </div>
+  } @else if (saveError(); as e) {
+    <p class="mb-gutter-lg rounded-md border border-error/40 bg-error/5 p-gutter-md text-body-md text-error">{{ e }}</p>
+  }
+  @if (readOnly()) {
+    <p class="mb-gutter-lg rounded-md border border-outline-variant bg-surface-container-low p-gutter-md text-body-md" role="status">
+      {{ isLive() ? 'This post is live: only editors and admins can change it.' : 'This is someone else’s post: you can read it but not change it.' }}
+    </p>
+  }
+
+  <div class="grid grid-cols-1 items-start gap-gutter-xl xl:grid-cols-[minmax(0,1fr)_360px]">
+    <!-- Main column -->
+    @if (mode() === 'edit') {
+      <fieldset [disabled]="readOnly()" class="mx-auto flex w-full max-w-[820px] min-w-0 flex-col gap-gutter-lg">
+        <legend class="sr-only">Post content</legend>
+        <div>
+          <p class="field-label">Hero image</p>
+          <app-image-field id="hero" [image]="m.hero" (imageChange)="setHero($event)" emptyLabel="Choose the hero image" />
+        </div>
+
+        <div>
+          <label for="post-title" class="field-label">Title</label>
+          <textarea
+            id="post-title"
+            rows="2"
+            class="input min-h-0 resize-none font-headline text-headline-lg leading-tight"
+            maxlength="200"
+            placeholder="How to…"
+            [value]="m.title"
+            (input)="setTitle(value($event))"
+          ></textarea>
+        </div>
+        <div>
+          <label for="post-subtitle" class="field-label">Standfirst <span class="font-normal text-on-surface-variant">(the line under the title)</span></label>
+          <textarea id="post-subtitle" rows="2" class="input min-h-0 text-title-lg font-normal" maxlength="400" [value]="m.subtitle" (input)="set('subtitle', value($event))"></textarea>
+        </div>
+
+        <div>
+          <h2 class="mb-gutter-sm font-headline text-headline-sm">Body</h2>
+          <app-block-list [(items)]="body" />
+        </div>
+      </fieldset>
+    } @else {
+      <div class="flex min-w-0 flex-col items-center gap-gutter-md">
+        <div role="group" aria-label="Preview size" class="flex rounded-md border border-outline-variant bg-surface-container p-0.5">
+          <button type="button" class="flex min-h-8 items-center gap-1 rounded px-3 text-body-md" [class]="device() === 'desktop' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'" [attr.aria-pressed]="device() === 'desktop'" (click)="device.set('desktop')"><app-icon name="monitor" class="size-4" />Desktop</button>
+          <button type="button" class="flex min-h-8 items-center gap-1 rounded px-3 text-body-md" [class]="device() === 'mobile' ? 'bg-primary-container text-on-primary-container' : 'text-on-surface-variant'" [attr.aria-pressed]="device() === 'mobile'" (click)="device.set('mobile')"><app-icon name="smartphone" class="size-4" />Mobile</button>
+        </div>
+        <article
+          class="w-full overflow-hidden rounded-lg border border-outline-variant bg-surface"
+          [class]="device() === 'mobile' ? 'max-w-[390px]' : 'max-w-[860px]'"
+          aria-label="Preview"
+        >
+          <div class="flex flex-col gap-gutter-md p-gutter-lg">
+            @if (categoryName()) {
+              <span class="label-caps text-primary">{{ categoryName() }}</span>
+            }
+            <p class="font-headline text-balance" [class]="device() === 'mobile' ? 'text-display-lg-mobile' : 'text-display-lg'">{{ m.title || 'Untitled post' }}</p>
+            @if (m.subtitle) {
+              <p class="text-title-lg font-normal text-on-surface-variant">{{ m.subtitle }}</p>
+            }
+          </div>
+          @if (m.hero?.src) {
+            <img [src]="m.hero!.src" [alt]="m.hero!.alt" class="aspect-[16/9] w-full object-cover" [style.object-position]="m.hero!.focal ? m.hero!.focal!.x + '% ' + m.hero!.focal!.y + '%' : null" />
+          }
+          <div class="p-gutter-lg">
+            <app-post-body [blocks]="previewBlocks()" [ads]="m.ads" />
+          </div>
+        </article>
+      </div>
+    }
+
+    <!-- Settings panel -->
+    <aside class="admin-panel xl:sticky xl:top-32" aria-label="Post settings">
+      <div role="tablist" aria-label="Post settings" class="flex border-b border-outline-variant px-gutter-sm">
+        @for (t of tabs; track t.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'tab-' + t.id"
+            [attr.aria-selected]="tab() === t.id"
+            [attr.aria-controls]="'panel-' + t.id"
+            [tabindex]="tab() === t.id ? 0 : -1"
+            class="-mb-px flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-body-md"
+            [class]="tab() === t.id ? 'border-primary font-medium' : 'border-transparent text-on-surface-variant hover:text-on-surface'"
+            (click)="tab.set(t.id)"
+            (keydown)="tabKey($event, i)"
+          >
+            {{ t.label }}
+            @if (t.id === 'seo') {
+              <app-seo-score [score]="seo().score" />
+            }
+          </button>
+        }
+      </div>
+
+      <fieldset [disabled]="readOnly()" class="min-w-0">
+        <legend class="sr-only">{{ tab() }} settings</legend>
+
+        @if (tab() === 'post') {
+          <div id="panel-post" role="tabpanel" aria-labelledby="tab-post" class="flex flex-col gap-gutter-md p-gutter-md">
+            @if (!isLive() && problems().length) {
+              <div class="rounded-md border border-outline-variant bg-surface-container-low p-gutter-sm">
+                <h2 class="text-label-lg">Before publishing</h2>
+                <ul class="mt-1 flex list-disc flex-col gap-0.5 pl-5 text-body-sm text-on-surface-variant">
+                  @for (p of problems(); track p) {
+                    <li>{{ p }}</li>
+                  }
+                </ul>
+              </div>
+            }
+            <div>
+              <label for="post-slug" class="field-label">URL slug</label>
+              <div class="flex items-center rounded-md border border-outline-variant bg-surface-container-low pl-3 text-body-sm text-on-surface-variant focus-within:border-primary">
+                /posts/
+                <input id="post-slug" class="min-h-10 w-full rounded-r-md border-0 bg-surface-container px-2 font-mono text-mono-sm text-on-surface outline-none" maxlength="100" [value]="m.slug" (input)="setSlug(value($event))" aria-describedby="post-slug-hint" />
+              </div>
+              <p id="post-slug-hint" class="field-hint">{{ isLive() ? 'Changing the URL of a live post breaks links people have shared.' : 'Follows the title until you edit it.' }}</p>
+            </div>
+            <div>
+              <label for="post-category" class="field-label">Category</label>
+              <select id="post-category" class="input" [value]="m.categorySlug" (change)="set('categorySlug', value($event))">
+                @for (c of categories.value() ?? []; track c.slug) {
+                  <option [value]="c.slug">{{ c.name }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="post-tags" class="field-label">Tags</label>
+              <input id="post-tags" class="input" [value]="tagsText()" (input)="setTags(value($event))" placeholder="wiring, lamps, vintage" aria-describedby="post-tags-hint" />
+              <p id="post-tags-hint" class="field-hint">Separate with commas. New tags are created when you save.</p>
+            </div>
+            @if (editorial()) {
+              <div>
+                <label for="post-author" class="field-label">Author</label>
+                <select id="post-author" class="input" [value]="m.authorSlug" (change)="set('authorSlug', value($event))">
+                  <option value="">Choose an author</option>
+                  @for (a of authors.value() ?? []; track a.slug) {
+                    <option [value]="a.slug">{{ a.name }}</option>
+                  }
+                </select>
+              </div>
+            }
+            @if (canPublish()) {
+              <div>
+                <label for="post-date" class="field-label">Publish date</label>
+                <input id="post-date" type="datetime-local" class="input" [value]="publishLocal()" (change)="setPublishDate(value($event))" aria-describedby="post-date-hint" />
+                <p id="post-date-hint" class="field-hint">Leave empty to publish now. A future date schedules the post.</p>
+              </div>
+            }
+            <div>
+              <div class="flex items-baseline justify-between">
+                <label for="post-excerpt" class="field-label">Excerpt</label>
+                <span class="text-body-sm text-on-surface-variant" [class.text-error]="m.excerpt.length > descriptionMax">{{ m.excerpt.length }}/{{ descriptionMax }}</span>
+              </div>
+              <textarea id="post-excerpt" class="input" maxlength="400" [value]="m.excerpt" (input)="set('excerpt', value($event))" aria-describedby="post-excerpt-hint"></textarea>
+              <p id="post-excerpt-hint" class="field-hint">Shown on cards, and in search results unless you write a meta description.</p>
+            </div>
+            <div>
+              <label for="post-video" class="field-label">Video length <span class="font-normal text-on-surface-variant">(video posts only)</span></label>
+              <input id="post-video" class="input" maxlength="10" placeholder="06:18" [value]="m.videoDuration" (input)="set('videoDuration', value($event))" aria-describedby="post-video-hint" />
+              <p id="post-video-hint" class="field-hint">Filling this in lists the post in the home page’s Watch section.</p>
+            </div>
+            @if (editorial()) {
+              <fieldset class="flex flex-col gap-2">
+                <legend class="field-label">Home page</legend>
+                <label class="flex items-center gap-2 text-body-md"><input type="checkbox" class="size-4 accent-primary" [checked]="m.featured" (change)="set('featured', checked($event))" />Featured story</label>
+                <label class="flex items-center gap-2 text-body-md"><input type="checkbox" class="size-4 accent-primary" [checked]="m.editorsPick" (change)="set('editorsPick', checked($event))" />Editor’s pick</label>
+              </fieldset>
+              <fieldset class="flex flex-col gap-2">
+                <legend class="field-label">Sponsor <span class="font-normal text-on-surface-variant">(labels the post as sponsored)</span></legend>
+                <label for="post-sponsor-name" class="sr-only">Sponsor name</label>
+                <input id="post-sponsor-name" class="input" placeholder="Sponsor name" [value]="m.sponsor?.name ?? ''" (input)="setSponsor({ name: value($event) })" />
+                <label for="post-sponsor-url" class="sr-only">Sponsor link</label>
+                <input id="post-sponsor-url" type="url" class="input" placeholder="https://" [value]="m.sponsor?.url ?? ''" (input)="setSponsor({ url: value($event) })" />
+              </fieldset>
+            }
+          </div>
+        }
+
+        @if (tab() === 'seo') {
+          @let r = seo();
+          <div id="panel-seo" role="tabpanel" aria-labelledby="tab-seo" class="flex flex-col gap-gutter-md p-gutter-md">
+            <div>
+              <label for="seo-keyword" class="field-label">Focus keyword</label>
+              <input id="seo-keyword" class="input" maxlength="80" placeholder="rewire a lamp" [value]="m.seo.focusKeyword ?? ''" (input)="setSeo({ focusKeyword: value($event) })" aria-describedby="seo-keyword-hint" />
+              <p id="seo-keyword-hint" class="field-hint">The phrase you want this post to be found for.</p>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between">
+                <label for="seo-title" class="field-label">Search title</label>
+                <span class="text-body-sm text-on-surface-variant" [class.text-error]="r.title.length > titleMax">{{ r.title.length }}/{{ titleMax }}</span>
+              </div>
+              <input id="seo-title" class="input" maxlength="120" [placeholder]="m.title" [value]="m.seo.title ?? ''" (input)="setSeo({ title: value($event) })" />
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between">
+                <label for="seo-description" class="field-label">Meta description</label>
+                <span class="text-body-sm text-on-surface-variant" [class.text-error]="r.description.length > descriptionMax">{{ r.description.length }}/{{ descriptionMax }}</span>
+              </div>
+              <textarea id="seo-description" class="input" maxlength="320" [placeholder]="m.excerpt" [value]="m.seo.description ?? ''" (input)="setSeo({ description: value($event) })" aria-describedby="seo-description-ai-hint"></textarea>
+              <div class="mt-1 flex flex-wrap items-center gap-gutter-sm">
+                <app-copy-prompt [text]="metaPrompt" label="Copy AI prompt" [small]="true" describedBy="seo-description-ai-hint" />
+                <span id="seo-description-ai-hint" class="text-body-sm text-on-surface-variant">Paste the AI’s answer into the field above.</span>
+              </div>
+            </div>
+
+            <div class="rounded-md border border-outline-variant bg-surface-container p-gutter-md" aria-label="Google preview" role="group">
+              <p class="label-caps mb-2 text-on-surface-variant">Google preview</p>
+              <p class="truncate text-body-sm text-on-surface-variant">fixitandbuild.com › posts › {{ m.slug || '…' }}</p>
+              <p class="line-clamp-1 text-[18px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8]">{{ r.title.length > titleMax ? r.title.slice(0, titleMax - 1) + '…' : r.title || 'Add a title' }}</p>
+              <p class="line-clamp-2 text-body-sm text-on-surface-variant">{{ r.description.length > descriptionMax ? r.description.slice(0, descriptionMax - 1) + '…' : r.description || 'Add a meta description or excerpt.' }}</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between">
+                <h2 class="text-label-lg">Checklist</h2>
+                <span class="text-body-sm text-on-surface-variant">{{ r.words | number }} words</span>
+              </div>
+              <ul class="mt-2 flex flex-col gap-1.5">
+                @for (c of r.checks; track c.id) {
+                  <li class="flex items-start gap-2 text-body-sm">
+                    <app-icon
+                      [name]="c.status === 'pass' ? 'circle-check' : c.status === 'warn' ? 'triangle-alert' : 'circle-x'"
+                      class="mt-0.5 size-4"
+                      [class]="c.status === 'pass' ? 'text-success' : c.status === 'warn' ? 'text-warning' : 'text-error'"
+                      [label]="c.status === 'pass' ? 'Done' : c.status === 'warn' ? 'Could be better' : 'Needs fixing'"
+                    />
+                    <span>{{ c.label }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            <div>
+              <label for="seo-schema" class="field-label">Structured data</label>
+              <select id="seo-schema" class="input" [value]="m.seo.schemaType ?? ''" (change)="setSchema(value($event))">
+                <option value="">Article (HowTo and FAQ added from Steps and FAQ blocks)</option>
+                <option value="Review">Review</option>
+              </select>
+            </div>
+          </div>
+        }
+
+        @if (tab() === 'social') {
+          <div id="panel-social" role="tabpanel" aria-labelledby="tab-social" class="flex flex-col gap-gutter-md p-gutter-md">
+            <p class="text-body-md text-on-surface-variant">How the post looks when shared on Facebook, LinkedIn or WhatsApp.</p>
+            <div class="overflow-hidden rounded-md border border-outline-variant bg-surface-container" role="group" aria-label="Facebook preview">
+              @if (shareImage(); as src) {
+                <img [src]="src" alt="" class="aspect-[1.91/1] w-full object-cover" />
+              } @else {
+                <div class="flex aspect-[1.91/1] items-center justify-center bg-surface-container-high text-body-sm text-on-surface-variant">No image: the site’s default card is used</div>
+              }
+              <div class="bg-surface-container-low p-gutter-sm">
+                <p class="text-label-sm uppercase text-on-surface-variant">fixitandbuild.com</p>
+                <p class="line-clamp-2 text-title-md">{{ m.seo.title || m.title || 'Untitled post' }}</p>
+                <p class="line-clamp-1 text-body-sm text-on-surface-variant">{{ m.seo.description || m.excerpt }}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-outline btn-sm" (click)="chooseShareImage()"><app-icon name="image" class="size-4" />Use a different image</button>
+              @if (m.seo.ogImage) {
+                <button type="button" class="btn-outline btn-sm" (click)="setSeo({ ogImage: undefined })">Use the hero image</button>
+              }
+            </div>
+            <p class="field-hint">Uses the hero image unless you choose another. 1200×630 fills the card best. Generated share cards arrive in Phase 5.</p>
+          </div>
+        }
+
+        @if (tab() === 'ads') {
+          <div id="panel-ads" role="tabpanel" aria-labelledby="tab-ads" class="flex flex-col gap-gutter-md p-gutter-md">
+            <label class="flex items-start gap-2 text-body-md">
+              <input type="checkbox" class="mt-1 size-4 accent-primary" [checked]="!!m.ads.disabled" (change)="setAds({ disabled: checked($event) || undefined })" />
+              <span>Turn off all ads on this post<span class="block text-body-sm text-on-surface-variant">For sensitive topics, or when a sponsor has the page to themselves.</span></span>
+            </label>
+            @if (!m.ads.disabled) {
+              <div>
+                <label for="ads-count" class="field-label">Automatic in-article ads</label>
+                <select id="ads-count" class="input" [value]="'' + (m.ads.inArticle ?? 2)" (change)="setAds({ inArticle: +value($event) })">
+                  @for (n of [0, 1, 2, 3, 4]; track n) {
+                    <option [value]="'' + n">{{ n }}{{ n === 2 ? ' (default)' : '' }}</option>
+                  }
+                </select>
+                <p class="field-hint">Placed between sections, never inside steps or tables. Add an “Ad slot” block to choose positions yourself.</p>
+              </div>
+            }
+          </div>
+        }
+      </fieldset>
+
+      @if (m.id) {
+        <p class="border-t border-outline-variant px-gutter-md py-gutter-sm text-body-sm text-on-surface-variant">
+          {{ m.views | number }} views · last saved {{ m.updatedAt | date: 'MMM d, HH:mm' }}
+        </p>
+      }
+    </aside>
+  </div>
+}

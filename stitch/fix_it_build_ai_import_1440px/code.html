@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Import — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script data-stitch-original-script="00998287c84a69ec===../../images/card_sponsored_drill.jpg">
+    try {
+      if (localStorage.getItem('fib-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('fib-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar) return;
+      const collapsed = sidebar.dataset.collapsed === 'true';
+      sidebar.dataset.collapsed = collapsed ? 'false' : 'true';
+      sidebar.classList.toggle('w-[240px]', collapsed);
+      sidebar.classList.toggle('w-[76px]', !collapsed);
+      labels.forEach((el) => el.classList.toggle('hidden', !collapsed));
+    }
+
+    function goToStep(stepNum) {
+      document.querySelectorAll('.ai-step-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'step-panel-' + stepNum);
+      });
+      document.querySelectorAll('.ai-step-btn').forEach((btn) => {
+        const num = Number(btn.dataset.step);
+        const active = num === stepNum;
+        btn.classList.toggle('border-light-primary', active);
+        btn.classList.toggle('bg-light-primary-container', active);
+        btn.classList.toggle('text-light-on-primary-container', active);
+        btn.classList.toggle('border-light-outline-variant', !active);
+        btn.classList.toggle('bg-light-surface-container', !active);
+        btn.classList.toggle('text-light-on-surface-variant', !active);
+      });
+    }
+
+    function toggleFormatDrawer() {
+      const drawer = document.getElementById('format-help-drawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function copyPromptTemplate() {
+      const btn = document.getElementById('copy-prompt-label');
+      if (btn) {
+        btn.textContent = 'Template copied';
+        setTimeout(() => { btn.textContent = 'Copy AI prompt template'; }, 1800);
+      }
+    }
+
+    function autoMatchImages() {
+      const badge = document.getElementById('missing-img-status');
+      const thumb = document.getElementById('missing-img-thumb');
+      if (badge) {
+        badge.textContent = 'Matched';
+        badge.className = 'px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase';
+      }
+      if (thumb) {
+        thumb.src = 'https://lh3.googleusercontent.com/aida/ALJJyrAEzQ8O6DcIRUX5rErPCPUaPsL7FUOOj2QUaNT29mlE8rk5CvCXqVFRlkiXVCqX31NUTxE0fwlzhIiDV6S2t0wD5fcZcaz0j0Qd1W4Mcv-Wk7NNFNBaq2FkXon-TsJK2JABBVF6TXRbY_B6qIYPCxr4Vpv7eIvd82IBQ-HraTpvNd4_HETyAbydYeRzv-ZfnbqTiYeKXPnNDU80zf0Iih8mEONnm4hNoEGBW_7_Cm5I7IACNjHSS1JYIJln70Rh';
+      }
+    }
+
+    function setReviewDevice(mode) {
+      const frame = document.getElementById('review-preview-frame');
+      if (!frame) return;
+      frame.classList.toggle('max-w-[390px]', mode === 'mobile');
+      frame.classList.toggle('mx-auto', mode === 'mobile');
+      frame.classList.toggle('w-full', mode !== 'mobile');
+    }
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent/20">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Collapsible Left Sidebar Navigation -->
+    <aside id="admin-sidebar" data-collapsed="false" aria-label="Backoffice navigation" class="w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between py-4 px-3 transition-all duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="flex items-center justify-between px-2">
+          <a href="#dashboard" class="flex items-center gap-2.5 min-w-0">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <i data-lucide="hammer" class="w-4 h-4" stroke-width="1.75"></i>
+            </span>
+            <span class="sidebar-label font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface truncate">Fix It &amp; Build</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Collapse sidebar" class="w-8 h-8 rounded inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4" stroke-width="1.5"></i>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-0.5 text-body-md">
+          <a href="#dashboard" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Dashboard</span></a>
+          <a href="#posts" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="file-text" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Posts</span></a>
+          <a href="#new-post" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="pen-line" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">New post</span></a>
+          <a href="#ai-import" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium"><i data-lucide="file-json" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">AI Import</span></a>
+          <a href="#smart-compose" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="sparkles" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Smart Compose</span></a>
+          <a href="#media" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="image" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Media library</span></a>
+          <a href="#taxonomies" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="tags" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Categories &amp; Tags</span></a>
+          <a href="#ads" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="megaphone" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Ads</span></a>
+          <a href="#seo" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="search-check" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">SEO</span></a>
+          <a href="#settings" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container"><i data-lucide="settings" class="w-4 h-4 shrink-0" stroke-width="1.5"></i><span class="sidebar-label whitespace-nowrap">Settings</span></a>
+        </nav>
+      </div>
+
+      <div class="px-2 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-8 h-8 rounded-full object-cover shrink-0 border border-light-outline-variant">
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-body-sm font-semibold truncate">Samira Vance</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant truncate">Managing Editor</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant dark:border-dark-outline-variant px-6 py-3 flex items-center justify-between gap-4">
+        <button type="button" class="w-full max-w-md min-h-10 px-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between text-light-on-surface-variant">
+          <span class="flex items-center gap-2 font-body text-body-md"><i data-lucide="search" class="w-4 h-4" stroke-width="1.5"></i><span>Search posts, media, campaigns…</span></span>
+          <kbd class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant">Ctrl+K</kbd>
+        </button>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle dark mode" class="w-10 h-10 rounded inline-flex items-center justify-center border border-light-outline-variant bg-light-surface-container">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden" stroke-width="1.5"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block" stroke-width="1.5"></i>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-fPeaL6RlQXiICKQGVX1yVf2SROt175XQ3reo64rnYrRuTLskzXYJUXQLXGdgXZnUtXRP3q4L_jnvgEWF0UGNE3teX_3UM4MLq-jBLSGuI1nmq1fnU_hEM3f0rwyBon8vazVuI1guzEbvpuyHebs7egVVAY51w3w9O-klVii9EsPLXnz-Y59EfeCdsdR0cNQiRKdzgZNuKA6Eahs47O3q8SduZL5zEElrZIY2AaYF_23j3iRTiw" alt="Samira Vance" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant">
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 flex flex-col gap-6 max-w-[1200px] w-full">
+
+        <!-- Title + Step Indicator -->
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">AI Import</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Turn structured AI output into a validated, media-matched post in one click.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="copyPromptTemplate()" class="min-h-10 px-3.5 rounded border border-light-outline-variant bg-light-surface-container font-label text-label-lg inline-flex items-center gap-2">
+                <i data-lucide="copy" class="w-4 h-4 text-light-primary" stroke-width="1.5"></i>
+                <span id="copy-prompt-label">Copy AI prompt template</span>
+              </button>
+              <button type="button" onclick="toggleFormatDrawer()" class="min-h-10 px-3.5 rounded border border-light-outline-variant bg-light-surface-container font-label text-label-lg inline-flex items-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4" stroke-width="1.5"></i>
+                <span>Format help</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Step Indicator -->
+          <nav aria-label="Import steps" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button type="button" data-step="1" onclick="goToStep(1)" class="ai-step-btn min-h-11 px-4 rounded-md border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-lg flex items-center gap-2 text-left">
+              <span class="font-mono text-mono-sm">01</span>
+              <span>Paste content</span>
+            </button>
+            <button type="button" data-step="2" onclick="goToStep(2)" class="ai-step-btn min-h-11 px-4 rounded-md border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant font-label text-label-lg flex items-center gap-2 text-left">
+              <span class="font-mono text-mono-sm">02</span>
+              <span>Match images</span>
+            </button>
+            <button type="button" data-step="3" onclick="goToStep(3)" class="ai-step-btn min-h-11 px-4 rounded-md border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant font-label text-label-lg flex items-center gap-2 text-left">
+              <span class="font-mono text-mono-sm">03</span>
+              <span>Review</span>
+            </button>
+            <button type="button" data-step="4" onclick="goToStep(4)" class="ai-step-btn min-h-11 px-4 rounded-md border border-light-outline-variant bg-light-surface-container text-light-on-surface-variant font-label text-label-lg flex items-center gap-2 text-left">
+              <span class="font-mono text-mono-sm">04</span>
+              <span>Publish</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Collapsible Format Help Drawer -->
+        <section id="format-help-drawer" class="hidden rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-md">Expected JSON / Markdown Schema</h2>
+            <button type="button" onclick="toggleFormatDrawer()" class="font-label text-body-sm text-light-primary">Close</button>
+          </div>
+          <pre class="p-3 rounded bg-dark-surface text-dark-on-surface font-mono text-mono-sm overflow-x-auto">{ &#34;title&#34;: &#34;...&#34;, &#34;slug&#34;: &#34;...&#34;, &#34;category&#34;: &#34;diy-repairs&#34;, &#34;schema&#34;: &#34;HowTo&#34;, &#34;blocks&#34;: [ { &#34;type&#34;: &#34;heading&#34; | &#34;paragraph&#34; | &#34;callout&#34; | &#34;steps&#34; | &#34;image&#34;, ... } ] }</pre>
+        </section>
+
+        <!-- STEP 1: Paste Content & Validate -->
+        <section id="step-panel-1" class="ai-step-panel grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <div class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden">
+              <div class="px-4 py-2.5 border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">JSON / Markdown with block directives</span>
+                <button type="button" class="min-h-9 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Validate</button>
+              </div>
+              <textarea aria-label="Paste AI-generated JSON or Markdown" rows="16" class="w-full p-4 bg-transparent border-0 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:ring-0">{
+  &#34;title&#34;: &#34;Six cordless track saws tested on 40 sheets of birch ply&#34;,
+  &#34;slug&#34;: &#34;cordless-track-saws-tested&#34;,
+  &#34;category&#34;: &#34;tools-reviews&#34;,
+  &#34;schema&#34;: &#34;Review&#34;,
+  &#34;heroImage&#34;: &#34;track-saw-bench.jpg&#34;,
+  &#34;blocks&#34;: [
+    { &#34;type&#34;: &#34;paragraph&#34;, &#34;text&#34;: &#34;We cut 40 sheets of 18mm Baltic birch to measure bevel accuracy and dust capture.&#34; },
+    { &#34;type&#34;: &#34;callout&#34;, &#34;variant&#34;: &#34;tip&#34;, &#34;text&#34;: &#34;Always calibrate the zero-clearance splinter guard before your first finish cut.&#34; },
+    { &#34;type&#34;: &#34;steps&#34;, &#34;items&#34;: [&#34;Set rail anti-slip strips&#34;, &#34;Dial plunge depth to 20mm&#34;, &#34;Score 2mm reverse pass&#34;] },
+    { &#34;type&#34;: &#34;image&#34;, &#34;src&#34;: &#34;hero-drill.jpg&#34;, &#34;alt&#34;: &#34;Cordless drill beside track saw rail&#34; }
+  ]
+}</textarea>
+            </div>
+          </div>
+
+          <!-- Validation Results -->
+          <aside class="lg:col-span-4 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-sm">Validation results</h2>
+            <ul class="flex flex-col gap-2.5 font-body text-body-md">
+              <li class="flex items-start gap-2 text-success"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i><span>Valid JSON structure &amp; frontmatter</span></li>
+              <li class="flex items-start gap-2 text-success"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i><span>Category mapped to Tools &amp; Reviews</span></li>
+              <li class="flex items-start gap-2 text-success"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i><span>8 content blocks parsed cleanly</span></li>
+              <li class="flex items-start gap-2 text-error"><i data-lucide="x-circle" class="w-4 h-4 shrink-0 mt-1" stroke-width="1.5"></i><span>Block 7: image &#39;hero-drill.jpg&#39; not found</span></li>
+            </ul>
+            <button type="button" onclick="goToStep(2)" class="w-full min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+              Continue to Match images →
+            </button>
+          </aside>
+        </section>
+
+        <!-- STEP 2: Match Images -->
+        <section id="step-panel-2" class="ai-step-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-sm">Referenced images (2)</h2>
+              <button type="button" onclick="autoMatchImages()" class="min-h-9 px-3 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">Auto-match</button>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-3 rounded border border-light-outline-variant flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Track saw bench" class="w-16 h-12 rounded object-cover">
+                  <div>
+                    <p class="font-mono text-mono-sm">track-saw-bench.jpg</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">Hero image · Birch ply cut</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-cat-home-bg text-cat-home-text font-label text-label-sm uppercase">Matched</span>
+              </div>
+              <div class="p-3 rounded border border-error/40 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <img id="missing-img-thumb" src="https://lh3.googleusercontent.com/aida/ALJJyrD0O9G-sJa6nmv_yl0VAn-v4bEVihqmSst-QU4j4pXPudPB0hQ3WqYI_j0hwFxs_RDyRFMvNZ6BelI60tyLJ1G3BKd6e52eFF_k1EWmx46PsEFecOaCp7dYgx3gBgmd18QV8S27X0bGvdN8PZOIjKwYXQZEXKzdA2sZOlvVrEYjVF_KtRn--uu4jfo1XVMO1EPiBfWUD3OvTp7Wh7CwcrRrtUH150BZnSQcDxNv8SADXjF0RFtBUvAywuE" alt="Placeholder" class="w-16 h-12 rounded object-cover">
+                  <div>
+                    <p class="font-mono text-mono-sm">hero-drill.jpg</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant">Block 7 · Cordless drill beside rail</p>
+                  </div>
+                </div>
+                <span id="missing-img-status" class="px-2.5 py-0.5 rounded-full bg-cat-build-bg text-cat-build-text font-label text-label-sm uppercase">Missing</span>
+              </div>
+            </div>
+            <button type="button" onclick="goToStep(3)" class="w-full min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Review →</button>
+          </div>
+
+          <div class="lg:col-span-6 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <div class="rounded-md border-2 border-dashed border-light-outline bg-light-surface-container-low p-6 text-center flex flex-col items-center gap-2">
+              <i data-lucide="upload-cloud" class="w-8 h-8 text-light-primary" stroke-width="1.5"></i>
+              <p class="font-title text-title-md">Drop images here or browse Media Library</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEzQ8O6DcIRUX5rErPCPUaPsL7FUOOj2QUaNT29mlE8rk5CvCXqVFRlkiXVCqX31NUTxE0fwlzhIiDV6S2t0wD5fcZcaz0j0Qd1W4Mcv-Wk7NNFNBaq2FkXon-TsJK2JABBVF6TXRbY_B6qIYPCxr4Vpv7eIvd82IBQ-HraTpvNd4_HETyAbydYeRzv-ZfnbqTiYeKXPnNDU80zf0Iih8mEONnm4hNoEGBW_7_Cm5I7IACNjHSS1JYIJln70Rh" alt="Cordless drill" class="w-full h-24 object-cover rounded border border-light-outline-variant cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt="Workbench" class="w-full h-24 object-cover rounded border border-light-outline-variant cursor-pointer">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBpPTkw6ksk5y8CYziUbMZ-nikcrODjDcHJwwgo8jn3F9V2KMVpHiabCncIim4NtAuDNSRb_jzll02pybEiZOR9Ia2EWBH3f2O4vYeiIK40HFF3UORR70nJzmWbO0Pw2BuZWcnPmJa-BFNjNaj_rAGyeEqz80Ea1PpJmLMxAhPogDpi3_RI5utzExW-lB_4R9pxVgjxcS73bR8YXh3LXu5Rjz68YIn57lFf0PCYbKl_ZuSCEepRqMWiiw" alt="Cabinetry" class="w-full h-24 object-cover rounded border border-light-outline-variant cursor-pointer">
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3: Review (Split View: Block Outline + Live Preview) -->
+        <section id="step-panel-3" class="ai-step-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-4 bg-light-surface-container border border-light-outline-variant rounded-md p-4 flex flex-col gap-3">
+            <h2 class="font-headline text-headline-sm">Parsed block outline</h2>
+            <ul class="flex flex-col gap-2 font-body text-body-sm">
+              <li class="p-2.5 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center gap-2"><i data-lucide="grip-vertical" class="w-4 h-4 text-light-outline" stroke-width="1.5"></i><span>Paragraph · Intro</span></li>
+              <li class="p-2.5 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center gap-2"><i data-lucide="grip-vertical" class="w-4 h-4 text-light-outline" stroke-width="1.5"></i><span>Callout · Tip</span></li>
+              <li class="p-2.5 rounded bg-light-surface-container-low border border-light-outline-variant flex items-center gap-2"><i data-lucide="grip-vertical" class="w-4 h-4 text-light-outline" stroke-width="1.5"></i><span>Steps · 3 items</span></li>
+              <li class="p-2.5 rounded bg-cat-diy-bg border border-warning/40 text-cat-diy-text flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4" stroke-width="1.5"></i><span>SEO: Meta description missing</span></li>
+            </ul>
+            <button type="button" onclick="goToStep(4)" class="w-full min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Publish →</button>
+          </div>
+
+          <div class="lg:col-span-8 bg-light-surface-container border border-light-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-light-outline-variant pb-3">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Live rendered preview</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="setReviewDevice(&#39;desktop&#39;)" class="px-3 py-1 rounded border border-light-outline-variant font-label text-body-sm">Desktop</button>
+                <button type="button" onclick="setReviewDevice(&#39;mobile&#39;)" class="px-3 py-1 rounded border border-light-outline-variant font-label text-body-sm">Mobile</button>
+              </div>
+            </div>
+            <div id="review-preview-frame" class="w-full flex flex-col gap-3">
+              <span class="self-start px-2.5 py-0.5 rounded-full bg-cat-tools-bg text-cat-tools-text font-label text-label-sm uppercase">Tools &amp; Reviews</span>
+              <h3 class="font-headline text-headline-lg">Six cordless track saws tested on 40 sheets of birch ply</h3>
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Track saw" class="w-full aspect-[16/9] object-cover rounded-lg">
+              <p class="font-body text-body-lg text-light-on-surface-variant">We cut 40 sheets of 18mm Baltic birch to measure bevel accuracy and dust capture.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Publish Summary Card -->
+        <section id="step-panel-4" class="ai-step-panel hidden max-w-2xl bg-light-surface-container border border-light-outline-variant rounded-md p-6 flex flex-col gap-5">
+          <h2 class="font-headline text-headline-md">Ready to publish</h2>
+          <dl class="grid grid-cols-2 gap-4 border-y border-light-outline-variant py-4 font-body text-body-md">
+            <div><dt class="text-light-on-surface-variant text-body-sm">Title</dt><dd class="font-medium">Six cordless track saws tested</dd></div>
+            <div><dt class="text-light-on-surface-variant text-body-sm">Category</dt><dd>Tools &amp; Reviews</dd></div>
+            <div><dt class="text-light-on-surface-variant text-body-sm">Slug</dt><dd class="font-mono text-mono-sm">/cordless-track-saws-tested</dd></div>
+            <div><dt class="text-light-on-surface-variant text-body-sm">Word count</dt><dd class="font-mono text-mono-sm tabular-nums">1,840 words · 2 images</dd></div>
+          </dl>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" class="min-h-10 px-4 rounded border border-light-outline-variant font-label text-label-lg">Open in editor</button>
+            <button type="button" class="min-h-10 px-4 rounded border border-light-outline-variant font-label text-label-lg">Save draft</button>
+            <button type="button" class="min-h-10 px-5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Publish</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

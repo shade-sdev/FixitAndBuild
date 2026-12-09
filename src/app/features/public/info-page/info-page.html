@@ -1,0 +1,73 @@
+@if (page(); as p) {
+  @switch (layout()) {
+    @case ('legal') {
+      <div class="page-container grid grid-cols-1 items-start gap-gutter-xl py-section lg:grid-cols-12">
+        @if (toc().length > 1) {
+          <aside aria-label="On this page" class="lg:sticky lg:top-28 lg:col-span-4">
+            <app-table-of-contents [entries]="toc()" variant="sticky" />
+          </aside>
+        }
+        <article class="flex flex-col gap-gutter-lg lg:col-span-8" [class]="toc().length > 1 ? '' : 'lg:col-start-3'">
+          <header class="flex flex-col gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <app-breadcrumbs [crumbs]="crumbs()" />
+            <h1 class="font-headline text-display-lg-mobile lg:text-display-lg">{{ p.title }}</h1>
+            <p class="font-mono text-mono-sm text-on-surface-variant">
+              Last updated <time [attr.datetime]="p.updatedAt">{{ p.updatedAt | date: 'MMMM d, y' }}</time>
+            </p>
+            @if (p.intro) {
+              <p class="text-body-lg text-on-surface-variant">{{ p.intro }}</p>
+            }
+          </header>
+          <app-post-body [blocks]="blocks()" [ads]="noAds" />
+        </article>
+      </div>
+    }
+
+    @default {
+      <section class="border-b border-outline-variant bg-surface-container-low">
+        <div class="page-container flex flex-col gap-gutter-md py-section">
+          <app-breadcrumbs [crumbs]="crumbs()" />
+          @if (p.eyebrow) {
+            <p class="label-caps text-primary">{{ p.eyebrow }}</p>
+          }
+          <h1 class="max-w-4xl font-headline text-display-lg-mobile text-balance lg:text-display-lg">{{ p.title }}</h1>
+          @if (p.intro) {
+            <p class="max-w-2xl text-body-lg text-pretty text-on-surface-variant">{{ p.intro }}</p>
+          }
+        </div>
+      </section>
+
+      @switch (layout()) {
+        @case ('contact') {
+          <div class="page-container grid grid-cols-1 items-start gap-gutter-xl py-section lg:grid-cols-12">
+            <app-contact-form class="lg:col-span-7" />
+            <aside aria-label="More about contacting us" class="lg:col-span-5">
+              <app-post-body [blocks]="blocks()" [ads]="noAds" />
+            </aside>
+          </div>
+        }
+        @case ('advertise') {
+          <div class="page-container flex flex-col gap-section py-section">
+            <div class="mx-auto w-full max-w-3xl">
+              <app-post-body [blocks]="blocks()" [ads]="noAds" />
+            </div>
+            <section aria-labelledby="advertise-form-title" class="mx-auto flex w-full max-w-3xl flex-col gap-gutter-md">
+              <h2 id="advertise-form-title" class="font-headline text-headline-lg">Request the media kit</h2>
+              <p class="text-body-lg text-on-surface-variant">Tell us about your product and goals; we reply with rates and availability.</p>
+              <app-contact-form topic="advertising" [showCompany]="true" submitText="Request media kit" />
+            </section>
+          </div>
+        }
+        @default {
+          <div class="page-container py-section">
+            <div class="mx-auto w-full max-w-3xl">
+              <app-post-body [blocks]="blocks()" [ads]="noAds" />
+            </div>
+          </div>
+        }
+      }
+    }
+  }
+} @else {
+  <app-not-found />
+}

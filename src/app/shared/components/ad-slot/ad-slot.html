@@ -1,0 +1,50 @@
+@let f = fill();
+<aside [attr.aria-label]="label()" class="flex flex-col items-center gap-gutter-xs">
+  <span class="label-caps text-on-surface-variant">Advertisement</span>
+  @switch (f.kind) {
+    @case ('direct') {
+      <app-ad-creative [creative]="f.campaign.creative" [advertiser]="f.campaign.advertiser" [format]="format()" (followed)="clicked(f.campaign)" />
+    }
+    @case ('adsense') {
+      <div [class]="box()" class="overflow-hidden">
+        <ins
+          #ins
+          class="adsbygoogle block size-full"
+          [attr.data-ad-client]="f.client"
+          [attr.data-ad-slot]="f.slot"
+          data-full-width-responsive="false"
+        ></ins>
+      </div>
+    }
+    @case ('house') {
+      <a
+        routerLink="/advertise"
+        class="flex rounded-lg border border-dashed border-outline-variant bg-surface-container-low transition-colors hover:border-accent"
+        [class]="box() + (tall() ? ' flex-col items-center justify-center gap-gutter-md p-gutter-lg text-center' : ' items-center justify-between gap-gutter-md px-gutter-lg')"
+      >
+        @if (tall()) {
+          <span class="inline-flex size-12 items-center justify-center rounded-full border border-outline-variant bg-surface-container text-primary">
+            <app-icon name="megaphone" class="size-6" />
+          </span>
+          <span class="font-headline text-headline-sm text-balance">Reach people who fix and build</span>
+          <span class="text-body-sm text-on-surface-variant">Put your tools and products in front of {{ site().name }} readers.</span>
+          <span class="text-label-lg text-primary">Advertise with us →</span>
+        } @else {
+          <span class="flex min-w-0 items-center gap-gutter-md">
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
+              <app-icon name="megaphone" class="size-5" />
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate text-title-md">Reach people who fix and build</span>
+              <span class="line-clamp-2 text-body-sm text-on-surface-variant">Your brand here: see our audience and rates.</span>
+            </span>
+          </span>
+          <span class="hidden text-label-lg whitespace-nowrap text-primary sm:inline">Advertise with us →</span>
+        }
+      </a>
+    }
+    @default {
+      <div [class]="box()" class="rounded-lg bg-surface-container-low" aria-hidden="true"></div>
+    }
+  }
+</aside>

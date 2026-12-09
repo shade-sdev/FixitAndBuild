@@ -1,0 +1,66 @@
+<div class="page-container flex items-center justify-between gap-gutter-md transition-[padding] duration-150" [class]="compact() ? 'py-2.5' : 'py-4'">
+  <a routerLink="/" class="flex min-h-11 shrink-0 items-center rounded-md" aria-label="Fix It & Build home">
+    <app-brand-mark />
+  </a>
+
+  <nav aria-label="Main" class="hidden items-center gap-gutter-lg xl:flex">
+    @for (cat of categories(); track cat.slug) {
+      <a
+        [routerLink]="['/category', cat.slug]"
+        routerLinkActive="!text-primary"
+        ariaCurrentWhenActive="page"
+        class="py-2 text-label-lg whitespace-nowrap text-on-surface-variant transition-colors hover:text-primary"
+      >
+        {{ cat.name }}
+      </a>
+    }
+  </nav>
+
+  <div class="flex shrink-0 items-center gap-gutter-xs">
+    <a routerLink="/search" class="icon-btn" aria-label="Search articles">
+      <app-icon name="search" class="size-5" />
+    </a>
+    <button type="button" class="icon-btn" (click)="theme.toggle()" [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'">
+      <app-icon [name]="theme.dark() ? 'sun' : 'moon'" class="size-5" />
+    </button>
+    <a href="#newsletter" class="btn-primary hidden sm:inline-flex">Subscribe</a>
+    <button type="button" class="icon-btn xl:hidden" (click)="openMenu()" aria-label="Open menu" aria-haspopup="dialog">
+      <app-icon name="menu" class="size-5" />
+    </button>
+  </div>
+</div>
+
+<!-- Mobile navigation: native modal dialog gives focus trapping and Esc to close for free. -->
+<dialog
+  #menu
+  aria-label="Site menu"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-surface p-5 text-on-surface backdrop:bg-black/40"
+>
+  <div class="flex h-full flex-col gap-gutter-lg">
+    <div class="flex items-center justify-between">
+      <app-brand-mark />
+      <button type="button" class="icon-btn" (click)="closeMenu()" aria-label="Close menu">
+        <app-icon name="x" class="size-5" />
+      </button>
+    </div>
+
+    <nav aria-label="Menu categories" class="flex flex-col">
+      @for (cat of categories(); track cat.slug) {
+        <a [routerLink]="['/category', cat.slug]" class="flex min-h-12 items-center justify-between border-b border-outline-variant font-headline text-headline-sm">
+          {{ cat.name }}
+          <app-icon name="chevron-right" class="size-5 text-on-surface-variant" />
+        </a>
+      }
+    </nav>
+
+    <a href="#newsletter" (click)="closeMenu()" class="btn-primary w-full">Subscribe to the newsletter</a>
+
+    <div class="mt-auto flex flex-wrap gap-1">
+      @for (s of social(); track s.network) {
+        <a [href]="s.url" target="_blank" rel="noopener" class="icon-btn text-on-surface-variant" [attr.aria-label]="s.label">
+          <app-icon [name]="s.icon" class="size-5" />
+        </a>
+      }
+    </div>
+  </div>
+</dialog>

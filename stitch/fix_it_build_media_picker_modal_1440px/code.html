@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Picker Modal — Fix It &amp; Build Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E8590C',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'error': '#B91C1C',
+        'cat-diy-bg': '#FEF3C7',
+        'cat-diy-text': '#92400E',
+        'cat-home-bg': '#DCFCE7',
+        'cat-home-text': '#166534',
+        'cat-tech-bg': '#E0F2FE',
+        'cat-tech-text': '#075985',
+        'cat-tools-bg': '#EDE9FE',
+        'cat-tools-text': '#5B21B6',
+        'cat-build-bg': '#FFE4E6',
+        'cat-build-text': '#9F1239',
+        'cat-guides-bg': '#F1F5F9',
+        'cat-guides-text': '#334155',
+        'light-primary': '#C2410C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFF0E6',
+        'light-on-primary-container': '#7C2D12',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F1F5F9',
+        'light-on-secondary-container': '#1E293B',
+        'light-surface': '#FAFAF7',
+        'light-surface-container-low': '#F4F4EF',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EAEAE3',
+        'light-on-surface': '#111111',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#94A3B8',
+        'light-outline-variant': '#E2E2DA',
+        'dark-primary': '#FB923C',
+        'dark-on-primary': '#1C0A00',
+        'dark-primary-container': '#431407',
+        'dark-on-primary-container': '#FFEDD5',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0E0F11',
+        'dark-secondary-container': '#1E2229',
+        'dark-on-secondary-container': '#CBD5E1',
+        'dark-surface': '#0E0F11',
+        'dark-surface-container-low': '#14161A',
+        'dark-surface-container': '#1A1D22',
+        'dark-surface-container-high': '#242830',
+        'dark-on-surface': '#F3F3EE',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#262A33',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-article': ['19px', { lineHeight: '32px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.06em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '240ms',
+        'image-zoom': '400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'image-zoom': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'image-zoom': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });</script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] relative flex items-center justify-center p-8 bg-dark-surface/60" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Centered Media Picker Modal (Used from Post Editor) -->
+    <div role="dialog" aria-modal="true" aria-label="Insert media from library" class="w-full max-w-[1040px] rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-light-outline-variant flex items-center justify-between gap-4 bg-light-surface-container">
+        <div class="flex items-center gap-4">
+          <h1 class="font-headline text-headline-sm">Insert media</h1>
+          <div class="inline-flex rounded border border-light-outline-variant bg-light-surface-container-low p-0.5 font-label text-body-sm">
+            <button type="button" class="px-3 py-1 rounded bg-light-surface-container font-medium">Media Library</button>
+            <button type="button" class="px-3 py-1 rounded text-light-on-surface-variant">Upload new</button>
+          </div>
+        </div>
+        <button type="button" aria-label="Close modal" class="w-9 h-9 rounded-full border border-light-outline-variant inline-flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body: Left Picker Grid + Right Quick Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+
+        <div class="lg:col-span-8 p-5 flex flex-col gap-4 border-r border-light-outline-variant">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" class="px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-body-sm font-medium">All</button>
+              <button type="button" class="px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-body-sm">Images</button>
+              <button type="button" class="px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-body-sm">Videos</button>
+              <button type="button" class="px-3 py-1.5 rounded-full border border-light-outline-variant font-label text-body-sm">Unused</button>
+            </div>
+            <input type="search" aria-label="Search media modal" placeholder="Search assets…" class="min-h-9 w-52 px-3 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-md overflow-hidden border-2 border-accent bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Brass lamp socket" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">card_lamp_repair.jpg</p>
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAvP0NlhMIuBDdsEsvIXXyHla8xdQm_SsgK0C4LwfiX84b49m5UKJwoRe27N0u6r2LhjLtJeVhVke3lVNazcFKDMRBdaczNFN_agbVXHcWMxzI7Tnel4fridY-8S4ftauAjLavD0-P8al2Ogdhy8mfSV2-ojryJ0q2dIaD2tbS3jk_FXtpGknSBUlufKraeQeqBpft4PPDGMz3IPugyT4xbriPJiXbVwMLoHa3ZxVnJpYzFsGfHaP0" alt="Oak workbench" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">hero_workbench.jpg</p>
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA-e-ixDNa_GWjk869jvahvqLbN2da5sF7Nk0INRPYxnWT8HaUMfezJXWsp4TjTZ3PLYvuEW-qT8WX3CWOHtm81k5Ekmzz12Moovng2d4pr7x3UAXKgYjoVkoCYQQq-jjm5yNREth7FgTq5_fFIxRoUfQpPjQHmDvGwAF_-5WGeZjT3-3jwDSfT4APdyVjLtR54x5k4KNElSYWc6TeY9VYEFwOubW4wr9IeuwzUaqh7ooh8p_zpftfh" alt="Track saw" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">card_track_saw.jpg</p>
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEzQ8O6DcIRUX5rErPCPUaPsL7FUOOj2QUaNT29mlE8rk5CvCXqVFRlkiXVCqX31NUTxE0fwlzhIiDV6S2t0wD5fcZcaz0j0Qd1W4Mcv-Wk7NNFNBaq2FkXon-TsJK2JABBVF6TXRbY_B6qIYPCxr4Vpv7eIvd82IBQ-HraTpvNd4_HETyAbydYeRzv-ZfnbqTiYeKXPnNDU80zf0Iih8mEONnm4hNoEGBW_7_Cm5I7IACNjHSS1JYIJln70Rh" alt="Cordless drill" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">card_sponsored_drill.jpg</p>
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyFkv87gMMt70BXcsOt6LolPKnqOJj3ulupUexKgH9jOgwt7gPrGiZ-FKnH_AYzEkHj0I-Ffd8KynBBK8dUC86GpMG-ia1sN2NfP-yPCDBUGJMISaQBNeEaiz_DdqnVITn8b6wI9R8QUkO6X5TBursYZ9Ezf0qVAtVRNolC6x7Nxm1XZTqwf_GbdO3sVy1WBZmst4mDea8QCEQcWCtGLxr9TgQjuf1zA2tAI34gTUl7awP2Vzu8GOmWYkpstXnnw" alt="Espresso repair" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">espresso_gasket.mp4</p>
+            </div>
+            <div class="rounded-md overflow-hidden border border-light-outline-variant bg-light-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbGVy2vPUYz8lUNRnKI6LXUEWPNEdTvCp4FQNU_Odk0cbbSnItRlOAd17FCi-vxsLF_iyYhTy1NzKa-No7Ql0bxp_2SC8e5GsOkKdp8pFfCftzj6CrjjdxXfKaD8mngcYYroKJ5HzaQ_t_hkr2mlmHVRko-m8vAL8YiXogGqz7bMD9fhsNIHuJJOahw7G22W9423rU_OIGH4YKlTHCfqI2hMywoeDXHhL4uM0nVj-FpBfBHgTX-5euIg" alt="Cabinetry" class="w-full h-32 object-cover">
+              <p class="p-2 font-mono text-mono-sm truncate">bento_cabinetry.jpg</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Quick Inspector -->
+        <div class="lg:col-span-4 p-5 bg-light-surface-container-low flex flex-col justify-between gap-4">
+          <div class="flex flex-col gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1IHkSQ_KVrAWFTbbq2MSQmh8NQwWt9WkTFAMjeuwoov_0xGAx40fVJMnDLBUZkPDwJjP4hwFU1466MT1FXZ70CwaedtcTq-JPQ2ZKu21WbsWRRTYcoIe58kQaAd2k0zH6geA6-d27Cj1t2pn1q4L1o79egYs16hGNsOq1Sc-F9H4svewE4V3kfkjXeLFF_vj7rjPnKhYQMUModcbq7mxZguX_ue896E2fsgLtTzOX0t8R1G1v2uMr8C4" alt="Selected asset" class="w-full aspect-[16/10] object-cover rounded border border-light-outline-variant">
+            <div>
+              <p class="font-title text-title-md">card_lamp_repair.jpg</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant">1800×1200 · 288 KB · JPG</p>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="modal-alt" class="font-label text-body-sm font-medium">Alt text</label>
+              <textarea id="modal-alt" rows="2" class="p-2.5 rounded bg-light-surface-container border border-light-outline-variant font-body text-body-sm">Vintage brass table lamp socket and braided cloth cord</textarea>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-3 border-t border-light-outline-variant">
+            <button type="button" class="flex-1 min-h-10 rounded border border-light-outline-variant bg-light-surface-container font-label text-label-lg">Cancel</button>
+            <button type="button" class="flex-1 min-h-10 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Insert into post</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+</body></html>
