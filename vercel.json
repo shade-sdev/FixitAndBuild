@@ -8,7 +8,8 @@
     { "source": "/rss.xml", "destination": "/api/blog?path=rss" },
     { "source": "/ads.txt", "destination": "/api/blog?path=ads-txt" },
     { "source": "/api/blog/:path*", "destination": "/api/blog?path=:path*" },
-    { "source": "/api/admin/:path*", "destination": "/api/admin?path=:path*" }
+    { "source": "/api/admin/:path*", "destination": "/api/admin?path=:path*" },
+    { "source": "/(.*)", "destination": "/index.csr.html" }
   ],
   "headers": [
     {
