@@ -2,6 +2,7 @@
 
 Blog for practical repairs, tool reviews and weekend builds. Angular 22 (SSR), Tailwind v4, Supabase, Vercel.
 Build plan: [docs/phases.md](docs/phases.md). Post format for AI: [docs/content-format.md](docs/content-format.md).
+Production setup: [docs/launch-checklist.md](docs/launch-checklist.md).
 
 ## First-time setup
 
@@ -68,7 +69,7 @@ Build plan: [docs/phases.md](docs/phases.md). Post format for AI: [docs/content-
 ## Before going live
 
 - Set a strong `JWT_SECRET` (32+ characters) on Vercel; the server refuses a short one in production.
-- Set `SITE_URL` (canonical domain for sitemap/RSS) and `security.allowedHosts` in `angular.json`.
+- Set `SITE_URL=https://fixitandbuild.ykshdesign.com` on Vercel for canonical sitemap/RSS links.
 - Have the privacy, terms and cookie pages reviewed — the seeded text is a starting point, not legal advice.
 - Newsletter signups are stored in `newsletter_subscribers`; sending the emails needs an email provider.
 - Set `CRON_SECRET` on Vercel. On the Hobby plan crons run once a day, so due Facebook posts also go out

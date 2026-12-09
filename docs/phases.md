@@ -107,8 +107,18 @@ Planned scope:
 - Social: share image generation (OG 1200×630, square, story), share queue, Facebook Page posting.
 - SEO center: site-wide issues, redirects, robots editor. Settings (site name, logo, integrations).
 
-## Phase 6 — Hardening & launch
+## Phase 6 — Hardening & launch ✅ (engineering complete; account setup remains)
 
-- Performance budget (Core Web Vitals), image/CDN caching headers, incremental hydration for below-the-fold.
-- Automated axe + unit tests in CI, e2e smoke tests.
-- Vercel deployment, custom domain, Search Console, analytics.
+- Performance budgets: 500 kB initial-bundle warning / 650 kB error and 4/8 kB component-style limits
+  (`angular.json`). Below-the-fold regions use incremental hydration and viewport-triggered `@defer`.
+- Cache policy: content-hashed scripts/styles/fonts and uploaded media get long-lived caching; public SSR
+  pages use short CDN caching with stale-while-revalidate. The production SSR host allowlist contains the
+  custom domain.
+- CI (`.github/workflows/ci.yml`) runs the production build, API typecheck, unit suite, and Chromium
+  Playwright smoke tests. Axe checks cover the public home page in light and dark mode, a category page,
+  and admin sign-in.
+- Vercel Analytics and Speed Insights are wired into the public layout and only load after analytics
+  consent. Deployment headers and deep-link fallback are in `vercel.json`.
+- The custom domain is `fixitandbuild.ykshdesign.com`. Search Console verification, enabling Vercel
+  Analytics/Speed Insights, and CI branch protection require account-owner access; follow
+  [the launch checklist](launch-checklist.md).
