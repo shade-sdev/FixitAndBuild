@@ -1,0 +1,242 @@
+<div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div>
+      <h1 class="font-headline text-headline-lg">Authors</h1>
+      <p class="text-body-sm text-on-surface-variant">
+        Manage public bylines, portraits and profile links.
+      </p>
+    </div>
+    <button id="author-new" type="button" class="btn-primary btn-sm" (click)="openNew()">
+      <app-icon name="plus" class="size-4" />Add author
+    </button>
+  </div>
+
+  @if (editing() !== null) {
+    <section class="admin-panel p-gutter-md" aria-labelledby="author-form-title">
+      <h2 id="author-form-title" class="mb-gutter-md text-title-lg">
+        {{ editing() ? 'Edit author' : 'New author' }}
+      </h2>
+      @if (serverError(); as e) {
+        <p
+          id="author-error"
+          tabindex="-1"
+          class="mb-gutter-md rounded-md border border-error/40 bg-error/5 p-gutter-sm text-error"
+          role="alert"
+        >
+          {{ e }}
+        </p>
+      }
+      <form
+        #formEl
+        [formRoot]="authorForm"
+        (submit)="focusFirstError()"
+        class="grid grid-cols-1 gap-gutter-md md:grid-cols-2"
+        novalidate
+      >
+        <div>
+          <label for="author-name" class="field-label">Name</label>
+          <input
+            id="author-name"
+            class="input"
+            [formField]="authorForm.name"
+            [attr.aria-invalid]="!!error(authorForm.name)"
+            (input)="nameChanged()"
+            [attr.aria-describedby]="error(authorForm.name) ? 'author-name-error' : null"
+          />
+          @if (error(authorForm.name); as e) {
+            <p id="author-name-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div>
+          <label for="author-role" class="field-label">Role or title</label>
+          <input
+            id="author-role"
+            class="input"
+            [formField]="authorForm.role"
+            [attr.aria-invalid]="!!error(authorForm.role)"
+            [attr.aria-describedby]="error(authorForm.role) ? 'author-role-error' : null"
+          />
+          @if (error(authorForm.role); as e) {
+            <p id="author-role-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div class="md:col-span-2">
+          <label for="author-slug" class="field-label">URL slug</label>
+          <input
+            id="author-slug"
+            class="input font-mono"
+            [formField]="authorForm.slug"
+            [attr.aria-invalid]="!!error(authorForm.slug)"
+            (input)="slugEdited()"
+            [attr.aria-describedby]="
+              error(authorForm.slug) ? 'author-slug-hint author-slug-error' : 'author-slug-hint'
+            "
+          />
+          <p id="author-slug-hint" class="field-hint">
+            Public profile: /author/{{ model().slug || '…' }}
+          </p>
+          @if (error(authorForm.slug); as e) {
+            <p id="author-slug-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div class="md:col-span-2">
+          <label for="author-bio" class="field-label">Biography</label>
+          <textarea
+            id="author-bio"
+            class="input min-h-32"
+            [formField]="authorForm.bio"
+            [attr.aria-invalid]="!!error(authorForm.bio)"
+            [attr.aria-describedby]="error(authorForm.bio) ? 'author-bio-error' : null"
+          ></textarea>
+          @if (error(authorForm.bio); as e) {
+            <p id="author-bio-error" class="field-error">{{ e }}</p>
+          }
+        </div>
+        <div class="md:col-span-2">
+          <p class="field-label">
+            Portrait <span class="font-normal text-on-surface-variant">(optional)</span>
+          </p>
+          <app-image-field
+            id="author-avatar"
+            [(image)]="avatar"
+            [withCaption]="false"
+            emptyLabel="Choose a portrait"
+          />
+        </div>
+        <fieldset class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 md:col-span-2">
+          <legend class="field-label mb-gutter-sm">
+            Profile links <span class="font-normal text-on-surface-variant">(optional)</span>
+          </legend>
+          @for (network of networks; track network.key) {
+            <div>
+              <label [for]="'author-social-' + network.key" class="field-label">{{
+                network.label
+              }}</label>
+              <input
+                [id]="'author-social-' + network.key"
+                type="url"
+                class="input"
+                placeholder="https://"
+                [formField]="authorForm.social[network.key]"
+                [attr.aria-invalid]="!!error(authorForm.social[network.key])"
+                [attr.aria-describedby]="
+                  error(authorForm.social[network.key])
+                    ? 'author-social-' + network.key + '-error'
+                    : null
+                "
+              />
+              @if (error(authorForm.social[network.key]); as e) {
+                <p [id]="'author-social-' + network.key + '-error'" class="field-error">{{ e }}</p>
+              }
+            </div>
+          }
+        </fieldset>
+        <div class="flex gap-2 md:col-span-2">
+          <button type="submit" class="btn-primary btn-sm" [disabled]="authorForm().submitting()">
+            {{ editing() ? 'Save profile' : 'Add author' }}
+          </button>
+          <button type="button" class="btn-outline btn-sm" (click)="cancel()">Cancel</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div
+    class="admin-panel relative overflow-x-auto"
+    role="region"
+    aria-label="Author profiles"
+    tabindex="0"
+  >
+    @if (loaded.isLoading() && !loaded.hasValue()) {
+      <p class="p-gutter-md text-on-surface-variant" role="status">Loading authors…</p>
+    } @else if (loaded.error()) {
+      <p class="p-gutter-md text-error" role="alert">Author profiles couldn’t be loaded.</p>
+    } @else {
+      <table class="w-full min-w-[640px] text-left text-body-md">
+        <thead class="border-b border-outline-variant text-body-sm text-on-surface-variant">
+          <tr>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Author</th>
+            <th scope="col" class="px-gutter-md py-2 font-medium">Role</th>
+            <th scope="col" class="px-gutter-md py-2 text-right font-medium">Posts</th>
+            <th scope="col" class="px-gutter-md py-2"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (author of authors() ?? []; track author.id) {
+            <tr class="border-b border-outline-variant last:border-0">
+              <td class="px-gutter-md py-2">
+                <div class="flex items-center gap-gutter-sm">
+                  @if (author.avatar?.src) {
+                    <img
+                      [src]="author.avatar!.src"
+                      alt=""
+                      class="size-10 shrink-0 rounded-full object-cover"
+                    />
+                  } @else {
+                    <span
+                      class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-container-high"
+                      aria-hidden="true"
+                    >
+                      <app-icon name="user" class="size-5 text-on-surface-variant" />
+                    </span>
+                  }
+                  <div class="min-w-0">
+                    <p class="font-medium">{{ author.name }}</p>
+                    <a
+                      [href]="'/author/' + author.slug"
+                      target="_blank"
+                      rel="noopener"
+                      class="block truncate text-body-sm text-primary hover:underline"
+                      >/author/{{ author.slug }}</a
+                    >
+                  </div>
+                </div>
+              </td>
+              <td class="px-gutter-md py-2">{{ author.role || '—' }}</td>
+              <td class="px-gutter-md py-2 text-right tabular-nums">{{ author.posts }}</td>
+              <td class="px-gutter-md py-2">
+                <div class="flex justify-end gap-0.5">
+                  <button
+                    [id]="'author-edit-' + author.id"
+                    type="button"
+                    class="icon-btn size-9"
+                    (click)="edit(author)"
+                  >
+                    <app-icon name="pencil" class="size-4" [label]="'Edit ' + author.name" />
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn size-9 text-error"
+                    [disabled]="busy() || author.posts > 0"
+                    [attr.title]="
+                      author.posts > 0
+                        ? 'Reassign this author’s posts before deleting the profile'
+                        : null
+                    "
+                    (click)="remove(author)"
+                  >
+                    <app-icon
+                      name="trash"
+                      class="size-4"
+                      [label]="
+                        author.posts > 0
+                          ? 'Can’t delete ' + author.name + ': profile has posts'
+                          : 'Delete ' + author.name
+                      "
+                    />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="p-gutter-md text-on-surface-variant">
+                No author profiles yet.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

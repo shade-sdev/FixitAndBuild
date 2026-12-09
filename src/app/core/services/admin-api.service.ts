@@ -7,6 +7,7 @@ import {
   AdReport,
   Advertiser,
   AdvertiserInput,
+  AdminAuthorInput,
   CampaignInput,
   Redirect,
   RedirectInput,
@@ -120,6 +121,14 @@ export class AdminApi {
   }
   authors(): Observable<AdminAuthor[]> {
     return this.http.get<AdminAuthor[]>(`${BASE}/authors`);
+  }
+  saveAuthor(id: string | null, input: AdminAuthorInput): Observable<AdminAuthor[]> {
+    return id
+      ? this.http.put<AdminAuthor[]>(`${BASE}/authors/${encodeURIComponent(id)}`, input)
+      : this.http.post<AdminAuthor[]>(`${BASE}/authors`, input);
+  }
+  deleteAuthor(id: string): Observable<AdminAuthor[]> {
+    return this.http.delete<AdminAuthor[]>(`${BASE}/authors/${encodeURIComponent(id)}`);
   }
 
   // Users

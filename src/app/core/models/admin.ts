@@ -19,7 +19,7 @@ export type Capability =
   | 'posts.editAny'
   /** Trash, restore and permanently delete any post. */
   | 'posts.deleteAny'
-  /** Create, edit, merge and delete categories and tags. */
+  /** Manage categories, tags and author profiles. */
   | 'taxonomy.manage'
   /** Edit and delete any file in the media library (everyone can upload). */
   | 'media.manageAny'
@@ -61,7 +61,7 @@ export const PERMISSION_MATRIX: { label: string; roles: Record<StaffRole, boolea
   { label: 'Upload media and edit their own files', roles: { admin: true, editor: true, author: true } },
   { label: 'Publish, schedule and unpublish any post', roles: { admin: true, editor: true, author: false } },
   { label: 'Edit or trash anyone’s posts', roles: { admin: true, editor: true, author: false } },
-  { label: 'Manage categories, tags and all media', roles: { admin: true, editor: true, author: false } },
+  { label: 'Manage categories, tags, authors and all media', roles: { admin: true, editor: true, author: false } },
   { label: 'Share posts on social media, SEO center and redirects', roles: { admin: true, editor: true, author: false } },
   { label: 'Ads, advertisers and their reports', roles: { admin: true, editor: false, author: false } },
   { label: 'Manage users and roles', roles: { admin: true, editor: false, author: false } },
@@ -217,6 +217,22 @@ export interface AdminAuthor {
   slug: string;
   name: string;
   role: string;
+  bio: string;
+  avatar: ImageRef | null;
+  social: AuthorSocial;
+  posts: number;
+}
+
+export type AuthorNetwork = 'x' | 'facebook' | 'instagram' | 'linkedin' | 'youtube' | 'website';
+export type AuthorSocial = Partial<Record<AuthorNetwork, string>>;
+
+export interface AdminAuthorInput {
+  slug: string;
+  name: string;
+  role: string;
+  bio: string;
+  avatar: ImageRef | null;
+  social: AuthorSocial;
 }
 
 // ── Users ────────────────────────────────────────────────────────────────────

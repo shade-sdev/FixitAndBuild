@@ -62,6 +62,12 @@ export const adminRoutes: Routes = [
             loadComponent: () => import('./taxonomy/taxonomy').then((m) => m.Taxonomy),
           },
           {
+            path: 'authors',
+            title: 'Authors · Fix It & Build Studio',
+            canActivate: [capabilityGuard('taxonomy.manage')],
+            loadComponent: () => import('./authors/authors').then((m) => m.Authors),
+          },
+          {
             path: 'users',
             title: 'Users & roles · Fix It & Build Studio',
             canActivate: [capabilityGuard('users.manage')],

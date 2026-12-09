@@ -43,7 +43,8 @@ Build plan: [docs/phases.md](docs/phases.md). Post format for AI: [docs/content-
   reads or writes. Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
 - **Backoffice** (`/admin`): rendered in the browser only and never indexed. The API is `api/admin.ts`
   (`/api/admin/*`); every request carries the staff token and is checked against the account and its
-  role (admin, editor, author: see the Users page for what each can do).
+  role (admin, editor, author: see the Users page for what each can do). The Authors page manages the
+  public bylines used by posts, including profile biographies, portraits and social links.
 - **AI tools** (AI Writer, alt text and meta descriptions): the site never calls an AI and
   needs no API key. It copies a prompt for any AI chat (ChatGPT, Claude, Gemini…), and you paste the
   answer back. Prompts live in `src/app/core/content/ai-prompts.ts`; pasted posts are read and checked by

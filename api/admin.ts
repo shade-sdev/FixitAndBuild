@@ -15,12 +15,14 @@ import { bulkPosts, getPost, listPosts, savePost } from './_admin-posts.js';
 import { linkPreview, linkPreviewImage } from './_link-preview.js';
 import {
   deleteCategory,
+  deleteAuthor,
   deleteTags,
   listAuthors,
   listCategories,
   listTags,
   mergeTags,
   reorderCategories,
+  saveAuthor,
   saveCategory,
   saveTag,
 } from './_admin-taxonomy.js';
@@ -131,7 +133,11 @@ async function route(req: ApiRequest, method: string, parts: string[]): Promise<
       break;
 
     case 'authors':
-      if (method === 'GET') return listAuthors();
+      if (method === 'GET' && !id) return listAuthors();
+      requireCap(caller, 'taxonomy.manage');
+      if (!id && method === 'POST') return saveAuthor(null, body);
+      if (id && method === 'PUT') return saveAuthor(id, body);
+      if (id && method === 'DELETE') return deleteAuthor(id);
       break;
 
     case 'users':

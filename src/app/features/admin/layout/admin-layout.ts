@@ -26,6 +26,7 @@ const NAV: NavItem[] = [
   { label: 'AI Writer', link: '/admin/ai', icon: 'sparkles' },
   { label: 'Media library', link: '/admin/media', icon: 'images' },
   { label: 'Categories & tags', link: '/admin/taxonomy', icon: 'tags', needs: 'taxonomy.manage' },
+  { label: 'Authors', link: '/admin/authors', icon: 'user', needs: 'taxonomy.manage' },
   { label: 'Users & roles', link: '/admin/users', icon: 'users', needs: 'users.manage' },
   { label: 'Social', link: '/admin/social', icon: 'share', needs: 'social.manage' },
   { label: 'Ads', link: '/admin/ads', icon: 'megaphone', needs: 'ads.manage' },
